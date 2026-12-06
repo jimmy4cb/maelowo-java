@@ -1,0 +1,13 @@
+
+### Add a test product
+POST http://localhost:8080/api/products
+Content-Type: application/json
+
+{
+    "name": "MaeLowo Test Product",
+    "description": "Test product for the MaeLowo Foods online store",
+    "price": 100.00,
+    "imageUrl": null,
+    "stockQuantity": 10,
+    "active": true
+}
