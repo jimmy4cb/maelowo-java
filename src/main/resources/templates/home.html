@@ -11,7 +11,10 @@
 <body>
 
 <header>
-    <div class="logo">MaeLowo Foods</div>
+    <div class="logo">
+        <img src="/images/MAELOWO%20logo.png"
+         alt="MaeLowo Foods Logo">
+    </div>
 
     <nav>
         <a href="/">Home</a>
@@ -44,6 +47,7 @@
 </section>
 
 
+
 <section id="products">
     <h2 class="section-title">Our Products</h2>
 
@@ -53,32 +57,48 @@
 
     <div class="product-container">
 
-        <div class="product-card">
-            <div class="product-image">🥜</div>
-            <h3>MaeLowo Peanut Butter 1.6kg</h3>
-            <p>Delicious, creamy peanut butter for the whole family.</p>
-            <strong>KSh 1,200</strong>
+        <div class="product-card" th:each="product : ${products}">
+
+            <div class="product-image">
+                  <img th:if="${product.imageUrl != null and !#strings.isEmpty(product.imageUrl)}"
+                     th:src="${product.imageUrl}"
+                    th:alt="${product.name}">
+                <span th:unless="${product.imageUrl != null and !#strings.isEmpty(product.imageUrl)}">
+                 🥜
+                </span>
+            </div>
+
+            <h3 th:text="${product.name}">Product Name</h3>
+
+            <p th:text="${product.description}">
+                Product description
+            </p>
+
+            <strong>
+                KSh <span th:text="${product.price}">0.00</span>
+            </strong>
+
+            <p>
+                <span th:if="${product.stockQuantity > 0}">
+                    In Stock
+                </span>
+
+                <span th:unless="${product.stockQuantity > 0}">
+                    Out of Stock
+                </span>
+            </p>
+
             <a href="#" class="btn">View Product</a>
+
         </div>
 
-        <div class="product-card">
-            <div class="product-image">🥜</div>
-            <h3>MaeLowo Peanut Butter 800g</h3>
-            <p>Enjoy natural peanut goodness every day.</p>
-            <strong>KSh 600</strong>
-            <a href="#" class="btn">View Product</a>
-        </div>
-
-        <div class="product-card">
-            <div class="product-image">🥜</div>
-            <h3>MaeLowo Peanut Butter 400g</h3>
-            <p>A convenient size for everyday enjoyment.</p>
-            <strong>KSh 350</strong>
-            <a href="#" class="btn">View Product</a>
-        </div>
+        <p th:if="${#lists.isEmpty(products)}">
+            No products are currently available. Please check back soon.
+        </p>
 
     </div>
 </section>
+
 
 <section id="contact">
     <h2 class="section-title">Contact Us</h2>
