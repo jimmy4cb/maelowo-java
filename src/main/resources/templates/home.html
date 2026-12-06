@@ -1,167 +1,144 @@
-
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+    <meta name="theme-color" content="#064d35">
+    <meta name="description" content="Discover wholesome, locally sourced foods from MaeLowo Foods. Quality food, sustainable sourcing, and local goodness.">
     <title>MaeLowo Foods | Quality Food, Local Goodness</title>
-
-    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/style.css}">
 </head>
-
 <body>
-
-<!-- HEADER -->
-<header>
-    <div class="logo">
-        <a href="/">
-            <img src="/images/MAELOWO%20logo.png"
-                 alt="MaeLowo Foods Logo">
-        </a>
-    </div>
-
-    <nav>
-        <a href="/">Home</a>
-        <a href="#about">About Us</a>
-        <a href="#products">Products</a>
-        <a href="#contact">Contact</a>
+<header class="site-header">
+    <a class="brand" th:href="@{/}" aria-label="MaeLowo Foods home">
+        <img src="/images/MAELOWO%20logo.png" alt="MaeLowo Foods">
+    </a>
+    <nav class="site-nav" aria-label="Main navigation">
+        <a class="nav-link" th:href="@{/}">Home</a>
+        <a class="nav-link" href="#about">About Us</a>
+        <a class="nav-link" href="#products">Products</a>
+        <a class="nav-link" href="#contact">Contact</a>
     </nav>
 </header>
 
-<!-- HERO SECTION -->
-<section class="hero">
-    <div class="hero-content">
+<main>
+    <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-inner">
+            <div class="hero-copy">
+                <p class="eyebrow">Good food. Grown close to home.</p>
+                <h1 id="hero-title">From soil to <span>your table.</span></h1>
+                <p class="hero-description">
+                    Discover wholesome, naturally sourced foods while supporting local farmers
+                    and a more sustainable way of growing.
+                </p>
+                <a href="#products" class="button button-primary">Explore our products <span aria-hidden="true">&rarr;</span></a>
+                <p class="hero-note">Locally sourced <span aria-hidden="true">&middot;</span> Carefully packed <span aria-hidden="true">&middot;</span> Made to share</p>
+            </div>
+            <div class="hero-art" aria-label="MaeLowo Foods peanut products" role="img">
+                <span class="art-sun"></span>
+                <span class="art-leaf art-leaf-one"></span>
+                <span class="art-leaf art-leaf-two"></span>
+                <img class="hero-pack hero-pack-back" src="/images/maelowo%20400g.png" alt="">
+                <img class="hero-pack hero-pack-front" src="/images/maelowo%20250g.png" alt="">
+                <span class="art-caption">A little goodness<br>in every handful</span>
+            </div>
+        </div>
+        <div class="hero-bottom" aria-hidden="true"></div>
+    </section>
 
-        <h1>From Soil to Your Table</h1>
-
-        <p>
-            Discover wholesome, naturally sourced foods
-            while supporting local farmers and sustainable agriculture.
+    <section id="about" class="about section-wrap" aria-labelledby="about-title">
+        <p class="eyebrow">Rooted in local goodness</p>
+        <h2 id="about-title" class="section-title">Welcome to MaeLowo Foods</h2>
+        <p class="section-intro">
+            We bring quality food closer to your family through thoughtful sourcing,
+            trusted local farmers, and a love for good food.
         </p>
+        <div class="values" aria-label="Our values">
+            <div class="value-item"><span class="value-mark" aria-hidden="true">01</span><span>Quality ingredients</span></div>
+            <div class="value-item"><span class="value-mark" aria-hidden="true">02</span><span>Local partnerships</span></div>
+            <div class="value-item"><span class="value-mark" aria-hidden="true">03</span><span>Sustainable choices</span></div>
+        </div>
+    </section>
 
-        <a href="#products" class="btn">Shop Now</a>
-
-    </div>
-</section>
-
-<!-- ABOUT SECTION -->
-<section id="about">
-
-    <h2 class="section-title">
-        Welcome to MaeLowo Foods
-    </h2>
-
-    <p>
-        We bring quality food closer to your family through
-        sustainable sourcing and local goodness.
-    </p>
-
-</section>
-
-<!-- PRODUCTS SECTION -->
-<section id="products">
-
-    <h2 class="section-title">Our Products</h2>
-
-    <p class="products-intro">
-        Discover our range of quality, locally sourced products.
-    </p>
-
-    <div class="product-container">
-
-        <!-- DYNAMIC PRODUCT CARDS -->
-        <div class="product-card" th:each="product : ${products}">
-
-            <!-- PRODUCT IMAGE -->
-            <div class="product-image">
-
-                <img
-                    th:if="${product.imageUrl != null and !#strings.isEmpty(product.imageUrl)}"
-                    th:src="@{${product.imageUrl}}"
-                    th:alt="${product.name}"
-                >
-
-                <span
-                    class="image-fallback"
-                    th:unless="${product.imageUrl != null and !#strings.isEmpty(product.imageUrl)}">
-                    🥜
-                </span>
-
+    <section id="products" class="products-section" aria-labelledby="products-title">
+        <div class="section-wrap">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">Fresh from our community</p>
+                    <h2 id="products-title" class="section-title">Goodness for every day</h2>
+                </div>
+                <p class="section-intro">Explore our range of quality, locally sourced products.</p>
             </div>
 
-            <!-- PRODUCT NAME -->
-            <h3 th:text="${product.name}">
-                Product Name
-            </h3>
-
-            <!-- PRODUCT DESCRIPTION -->
-            <p th:text="${product.description}">
-                Product description
-            </p>
-
-            <!-- PRODUCT PRICE -->
-            <strong>
-                KSh
-                <span th:text="${product.price}">0.00</span>
-            </strong>
-
-            <!-- STOCK STATUS -->
-            <p class="stock-status">
-
-                <span th:if="${product.stockQuantity > 0}">
-                    In Stock
-                </span>
-
-                <span th:unless="${product.stockQuantity > 0}">
-                    Out of Stock
-                </span>
-
-            </p>
-
-            <!-- PRODUCT BUTTON -->
-            <a href="#"
-               class="btn">
-                View Product
-            </a>
-
+            <div class="product-container">
+                <article class="product-card" th:each="product : ${products}">
+                    <div class="product-image">
+                        <img
+                            th:if="${product.imageUrl != null and !#strings.isEmpty(product.imageUrl)}"
+                            th:src="@{${product.imageUrl}}"
+                            th:alt="${product.name}"
+                            loading="lazy"
+                        >
+                        <span
+                            class="image-fallback"
+                            th:unless="${product.imageUrl != null and !#strings.isEmpty(product.imageUrl)}"
+                            aria-hidden="true">🥜</span>
+                    </div>
+                    <div class="product-info">
+                        <h3 th:text="${product.name}">Product Name</h3>
+                        <p class="product-description" th:text="${product.description}">Product description</p>
+                        <strong class="product-price">KSh <span th:text="${product.price}">0.00</span></strong>
+                        <p class="stock-status" th:classappend="${product.stockQuantity > 0} ? ' is-in-stock' : ' is-out-of-stock'">
+                            <span class="status-dot" aria-hidden="true"></span>
+                            <span th:if="${product.stockQuantity > 0}">In stock</span>
+                            <span th:unless="${product.stockQuantity > 0}">Out of stock</span>
+                        </p>
+                        <a href="#contact" class="button button-card">Ask about this product <span aria-hidden="true">&rarr;</span></a>
+                    </div>
+                </article>
+                <article class="product-card">
+                    <div class="product-image">
+                        <img
+                            src="/images/maelowo%20800g.png"
+                            alt="MaeLowo 800g pack shown as a temporary image for the 1.6kg size"
+                            loading="lazy"
+                        >
+                    </div>
+                    <div class="product-info">
+                        <h3>MaeLowo 1.6kg</h3>
+                        <p class="product-description">Family-size pack, made for sharing.</p>
+                        <strong class="product-price">KSh <span>1,100.00</span></strong>
+                        <p class="image-note">Image shown is the 800g pack.</p>
+                        <p class="stock-status availability-on-request">
+                            <span class="status-dot" aria-hidden="true"></span>
+                            Availability on request
+                        </p>
+                        <a href="#contact" class="button button-card">Ask about this product <span aria-hidden="true">&rarr;</span></a>
+                    </div>
+                </article>
+                <p class="empty-state" th:if="${#lists.isEmpty(products)}">
+                    Our next harvest is on its way. Please check back soon.
+                </p>
+            </div>
         </div>
+    </section>
 
-        <!-- EMPTY PRODUCT MESSAGE -->
-        <p th:if="${#lists.isEmpty(products)}">
-            No products are currently available.
-            Please check back soon.
-        </p>
+    <section id="contact" class="contact-section section-wrap" aria-labelledby="contact-title">
+        <div class="contact-card">
+            <div>
+                <p class="eyebrow">We'd love to hear from you</p>
+                <h2 id="contact-title" class="section-title">Let's talk good food.</h2>
+                <p class="section-intro">Questions about our products or sourcing? Get in touch and say hello.</p>
+            </div>
+            <a href="#products" class="button button-light">Browse products <span aria-hidden="true">&rarr;</span></a>
+        </div>
+    </section>
+</main>
 
-    </div>
-
-</section>
-
-<!-- CONTACT SECTION -->
-<section id="contact">
-
-    <h2 class="section-title">
-        Contact Us
-    </h2>
-
-    <p>
-        We would love to hear from you.
-    </p>
-
-</section>
-
-<!-- FOOTER -->
-<footer>
-
-    <p>
-        &copy; 2026 MaeLowo Foods. All Rights Reserved.
-    </p>
-
-    <p>
-        Quality Food | Sustainable Sourcing | Local Goodness
-    </p>
-
+<footer class="site-footer">
+    <a class="footer-brand" th:href="@{/}">MaeLowo Foods</a>
+    <p>&copy; 2026 MaeLowo Foods. All rights reserved.</p>
+    <p>Quality food <span aria-hidden="true">&middot;</span> Sustainable sourcing <span aria-hidden="true">&middot;</span> Local goodness</p>
 </footer>
-
 </body>
 </html>
