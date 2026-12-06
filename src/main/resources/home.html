@@ -1,0 +1,195 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MaeLowo Foods | Quality Food, Local Goodness</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            color: #263526;
+            background: #fffdf7;
+        }
+
+        header {
+            background: #ffffff;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .logo {
+            color: #28613b;
+            font-size: 26px;
+            font-weight: bold;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #263526;
+            margin-left: 24px;
+            font-weight: bold;
+        }
+
+        .hero {
+            min-height: 520px;
+            padding: 100px 8%;
+            display: flex;
+            align-items: center;
+            background: linear-gradient(110deg, #e8f1df, #fff8e9);
+        }
+
+        .hero-content {
+            max-width: 650px;
+        }
+
+        .hero h1 {
+            font-size: 54px;
+            color: #205b35;
+            margin-bottom: 20px;
+        }
+
+        .hero p {
+            font-size: 19px;
+            line-height: 1.7;
+            margin-bottom: 30px;
+        }
+
+        .button {
+            display: inline-block;
+            background: #28613b;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .features {
+            padding: 65px 8%;
+            text-align: center;
+        }
+
+        .features h2 {
+            color: #205b35;
+            margin-bottom: 35px;
+            font-size: 32px;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+        }
+
+        .feature {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        .feature h3 {
+            color: #28613b;
+            margin-bottom: 12px;
+        }
+
+        footer {
+            background: #205b35;
+            color: white;
+            text-align: center;
+            padding: 25px;
+        }
+
+        @media (max-width: 700px) {
+            header {
+                flex-direction: column;
+                gap: 18px;
+            }
+
+            nav a {
+                margin: 0 7px;
+                font-size: 13px;
+            }
+
+            .hero h1 {
+                font-size: 38px;
+            }
+
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo" th:text="${storeName}">MaeLowo Foods</div>
+
+    <nav>
+        <a href="/">Home</a>
+        <a href="#about">About Us</a>
+        <a href="#products">Shop</a>
+        <a href="#impact">Our Impact</a>
+        <a href="#contact">Contact</a>
+    </nav>
+</header>
+
+<section class="hero">
+    <div class="hero-content">
+        <h1>From Soil to Your Table</h1>
+
+        <p th:text="${message}">
+            Fresh, wholesome foods from our community to your table.
+        </p>
+
+        <p th:text="${tagline}"></p>
+
+        <a href="#products" class="button">Shop Now</a>
+    </div>
+</section>
+
+<section class="features" id="about">
+    <h2>Why Choose MaeLowo Foods?</h2>
+
+    <div class="feature-grid">
+        <div class="feature">
+            <h3>Quality Food</h3>
+            <p>Wholesome products carefully selected for your family.</p>
+        </div>
+
+        <div class="feature" id="impact">
+            <h3>Sustainable Sourcing</h3>
+            <p>Supporting responsible food production and sourcing.</p>
+        </div>
+
+        <div class="feature">
+            <h3>Local Goodness</h3>
+            <p>Supporting local farmers and strengthening communities.</p>
+        </div>
+    </div>
+</section>
+
+<section class="features" id="products">
+    <h2>Explore Our Products</h2>
+    <p>Our online shop is coming together. Stay tuned for our product collection.</p>
+</section>
+
+<footer id="contact">
+    <p>&copy; 2026 MaeLowo Foods. All rights reserved.</p>
+</footer>
+
+</body>
+</html>
