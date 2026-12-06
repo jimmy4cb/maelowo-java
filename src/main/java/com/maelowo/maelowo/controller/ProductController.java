@@ -38,4 +38,24 @@ public class ProductController {
     public Product addProduct(@RequestBody Product product) {
         return productService.saveProduct(product);
     }
+
+    // Update an existing product
+    @PutMapping("/{id}")
+    public Product updateProduct(
+            @PathVariable Long id,
+            @RequestBody Product product) {
+
+        Product existingProduct = productService.getProductById(id)
+                .orElseThrow(() ->
+                        new RuntimeException("Product not found"));
+
+        existingProduct.setName(product.getName());
+        existingProduct.setDescription(product.getDescription());
+        existingProduct.setPrice(product.getPrice());
+        existingProduct.setImageUrl(product.getImageUrl());
+        existingProduct.setStockQuantity(product.getStockQuantity());
+        existingProduct.setActive(product.isActive());
+
+        return productService.saveProduct(existingProduct);
+    }
 }

@@ -1,19 +1,24 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>MaeLowo Foods | Quality Food, Local Goodness</title>
 
-    <link rel="stylesheet" th:href="@{/style.css}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
+
 <body>
 
+<!-- HEADER -->
 <header>
     <div class="logo">
-        <img src="/images/MAELOWO%20logo.png"
-         alt="MaeLowo Foods Logo">
+        <a href="/">
+            <img src="/images/MAELOWO%20logo.png"
+                 alt="MaeLowo Foods Logo">
+        </a>
     </div>
 
     <nav>
@@ -24,8 +29,10 @@
     </nav>
 </header>
 
+<!-- HERO SECTION -->
 <section class="hero">
     <div class="hero-content">
+
         <h1>From Soil to Your Table</h1>
 
         <p>
@@ -34,21 +41,27 @@
         </p>
 
         <a href="#products" class="btn">Shop Now</a>
+
     </div>
 </section>
 
+<!-- ABOUT SECTION -->
 <section id="about">
-    <h2 class="section-title">Welcome to MaeLowo Foods</h2>
 
-    <p style="text-align:center;">
+    <h2 class="section-title">
+        Welcome to MaeLowo Foods
+    </h2>
+
+    <p>
         We bring quality food closer to your family through
         sustainable sourcing and local goodness.
     </p>
+
 </section>
 
-
-
+<!-- PRODUCTS SECTION -->
 <section id="products">
+
     <h2 class="section-title">Our Products</h2>
 
     <p class="products-intro">
@@ -57,28 +70,45 @@
 
     <div class="product-container">
 
+        <!-- DYNAMIC PRODUCT CARDS -->
         <div class="product-card" th:each="product : ${products}">
 
+            <!-- PRODUCT IMAGE -->
             <div class="product-image">
-                  <img th:if="${product.imageUrl != null and !#strings.isEmpty(product.imageUrl)}"
-                     th:src="${product.imageUrl}"
-                    th:alt="${product.name}">
-                <span th:unless="${product.imageUrl != null and !#strings.isEmpty(product.imageUrl)}">
-                 🥜
+
+                <img
+                    th:if="${product.imageUrl != null and !#strings.isEmpty(product.imageUrl)}"
+                    th:src="@{${product.imageUrl}}"
+                    th:alt="${product.name}"
+                >
+
+                <span
+                    class="image-fallback"
+                    th:unless="${product.imageUrl != null and !#strings.isEmpty(product.imageUrl)}">
+                    🥜
                 </span>
+
             </div>
 
-            <h3 th:text="${product.name}">Product Name</h3>
+            <!-- PRODUCT NAME -->
+            <h3 th:text="${product.name}">
+                Product Name
+            </h3>
 
+            <!-- PRODUCT DESCRIPTION -->
             <p th:text="${product.description}">
                 Product description
             </p>
 
+            <!-- PRODUCT PRICE -->
             <strong>
-                KSh <span th:text="${product.price}">0.00</span>
+                KSh
+                <span th:text="${product.price}">0.00</span>
             </strong>
 
-            <p>
+            <!-- STOCK STATUS -->
+            <p class="stock-status">
+
                 <span th:if="${product.stockQuantity > 0}">
                     In Stock
                 </span>
@@ -86,31 +116,51 @@
                 <span th:unless="${product.stockQuantity > 0}">
                     Out of Stock
                 </span>
+
             </p>
 
-            <a href="#" class="btn">View Product</a>
+            <!-- PRODUCT BUTTON -->
+            <a href="#"
+               class="btn">
+                View Product
+            </a>
 
         </div>
 
+        <!-- EMPTY PRODUCT MESSAGE -->
         <p th:if="${#lists.isEmpty(products)}">
-            No products are currently available. Please check back soon.
+            No products are currently available.
+            Please check back soon.
         </p>
 
     </div>
+
 </section>
 
-
+<!-- CONTACT SECTION -->
 <section id="contact">
-    <h2 class="section-title">Contact Us</h2>
 
-    <p style="text-align:center;">
+    <h2 class="section-title">
+        Contact Us
+    </h2>
+
+    <p>
         We would love to hear from you.
     </p>
+
 </section>
 
+<!-- FOOTER -->
 <footer>
-    <p>&copy; 2026 MaeLowo Foods. All Rights Reserved.</p>
-    <p>Quality Food | Sustainable Sourcing | Local Goodness</p>
+
+    <p>
+        &copy; 2026 MaeLowo Foods. All Rights Reserved.
+    </p>
+
+    <p>
+        Quality Food | Sustainable Sourcing | Local Goodness
+    </p>
+
 </footer>
 
 </body>
