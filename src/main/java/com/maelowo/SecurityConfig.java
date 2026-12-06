@@ -14,9 +14,16 @@ public class SecurityConfig {
             throws Exception {
 
         http
+            .csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/", "/css/**", "/js/**", "/images/**")
-                .permitAll()
+                .requestMatchers(
+                    "/",
+                    "/css/**",
+                    "/js/**",
+                    "/images/**",
+                    "/api/products",
+                    "/api/products/**"
+                ).permitAll()
                 .anyRequest().authenticated()
             )
             .formLogin(form -> form.permitAll());
