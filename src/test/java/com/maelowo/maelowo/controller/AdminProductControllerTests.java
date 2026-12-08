@@ -14,12 +14,14 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.UUID;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -144,5 +146,69 @@ class AdminProductControllerTests {
                 .andExpect(redirectedUrl("/admin/products"));
 
         assertFalse(productRepository.existsById(saved.getId()));
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void rendersCategoryListAndCategoryProducts() throws Exception {
+        Category category = categoryRepository.findByNameIgnoreCase("Cereals and Grains").orElseThrow();
+
+        mockMvc.perform(get("/admin/categories"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("admin/categories/list"))
+                .andExpect(content().string(containsString("Cereals and Grains")));
+
+        mockMvc.perform(get("/admin/categories/{id}", category.getId()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("admin/categories/detail"))
+                .andExpect(content().string(containsString("Products in this category")));
+    }
+
+    @Test
+    @Transactional
+    @WithMockUser(roles = "ADMIN")
+    void createsEditsAndDeletesCategory() throws Exception {
+        String categoryName = "Test category " + UUID.randomUUID();
+
+        mockMvc.perform(post("/admin/categories")
+                        .with(csrf())
+                        .param("name", categoryName))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin/categories"));
+
+        Category category = categoryRepository.findByNameIgnoreCase(categoryName).orElseThrow();
+        String updatedName = categoryName + " updated";
+        mockMvc.perform(post("/admin/categories")
+                        .with(csrf())
+                        .param("id", category.getId().toString())
+                        .param("name", updatedName))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin/categories"));
+
+        assertTrue(categoryRepository.findByNameIgnoreCase(updatedName).isPresent());
+        mockMvc.perform(post("/admin/categories/{id}/delete", category.getId()).with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin/categories"));
+        assertFalse(categoryRepository.existsById(category.getId()));
+    }
+
+    @Test
+    @Transactional
+    @WithMockUser(roles = "ADMIN")
+    void preventsDeletingCategoryWithAssignedProducts() throws Exception {
+        Category category = categoryRepository.findByNameIgnoreCase("Nut Butters").orElseThrow();
+        Product product = new Product();
+        product.setName("Category deletion guard test");
+        product.setSku("TEST-" + UUID.randomUUID());
+        product.setCategory(category);
+        product.setPrice(new BigDecimal("2.50"));
+        product.setStockQuantity(1);
+        productRepository.saveAndFlush(product);
+
+        mockMvc.perform(post("/admin/categories/{id}/delete", category.getId()).with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin/categories"));
+
+        assertTrue(categoryRepository.existsById(category.getId()));
     }
 }
