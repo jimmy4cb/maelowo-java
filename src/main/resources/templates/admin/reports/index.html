@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#193d27">
+    <title>Reports | MaeLowo Foods Admin</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body class="admin-page">
+<div class="admin-shell">
+    <aside th:replace="~{fragments/admin :: sidebar('reports')}"></aside>
+    <main class="admin-main">
+        <header th:replace="~{fragments/admin :: topbar('Reports', null, null)}"></header>
+        <div class="admin-content admin-reports-content">
+            <div class="admin-page-heading">
+                <div>
+                    <p class="admin-eyebrow">BUSINESS PERFORMANCE</p>
+                    <h1>Reports</h1>
+                    <p class="admin-welcome-copy">A clear view of sales, orders and current inventory.</p>
+                </div>
+            </div>
+
+            <section class="admin-report-metrics" aria-label="Sales summaries">
+                <article class="admin-report-metric">
+                    <span class="admin-report-metric-label" th:text="${report.todaySales.label}">Today</span>
+                    <strong>KSh <span th:text="${#numbers.formatDecimal(report.todaySales.revenue, 1, 2)}">0.00</span></strong>
+                    <small th:text="|${report.todaySales.paymentCount} paid payments|">0 paid payments</small>
+                </article>
+                <article class="admin-report-metric">
+                    <span class="admin-report-metric-label" th:text="${report.weekSales.label}">This week</span>
+                    <strong>KSh <span th:text="${#numbers.formatDecimal(report.weekSales.revenue, 1, 2)}">0.00</span></strong>
+                    <small th:text="|${report.weekSales.paymentCount} paid payments|">0 paid payments</small>
+                </article>
+                <article class="admin-report-metric">
+                    <span class="admin-report-metric-label" th:text="${report.monthSales.label}">This month</span>
+                    <strong>KSh <span th:text="${#numbers.formatDecimal(report.monthSales.revenue, 1, 2)}">0.00</span></strong>
+                    <small th:text="|${report.monthSales.paymentCount} paid payments|">0 paid payments</small>
+                </article>
+                <article class="admin-report-metric admin-report-metric-highlight">
+                    <span class="admin-report-metric-label">Total paid revenue</span>
+                    <strong>KSh <span th:text="${#numbers.formatDecimal(report.allTimePaidRevenue, 1, 2)}">0.00</span></strong>
+                    <small>Pending, failed and refunded payments excluded</small>
+                </article>
+            </section>
+
+            <div class="admin-report-chart-grid">
+                <section class="admin-panel admin-report-panel" aria-labelledby="daily-sales-title">
+                    <div class="admin-panel-heading">
+                        <div>
+                            <p class="admin-eyebrow">LAST 7 DAYS</p>
+                            <h2 id="daily-sales-title">Daily sales</h2>
+                        </div>
+                        <a class="admin-panel-link" th:href="@{/admin/payments}">Payments <span aria-hidden="true">&rarr;</span></a>
+                    </div>
+                    <div class="admin-report-chart" role="list" aria-label="Paid sales by day for the last seven days">
+                        <div class="admin-report-chart-column" role="listitem" th:each="point : ${report.dailySales}"
+                             th:aria-label="|${point.label}: KSh ${#numbers.formatDecimal(point.revenue, 1, 2)}, ${point.paymentCount} paid payments|">
+                            <div class="admin-report-chart-track">
+                                <span class="admin-report-chart-bar" th:style="|height: ${point.heightPercent}%;|"></span>
+                            </div>
+                            <span class="admin-report-chart-value" th:text="${#numbers.formatDecimal(point.revenue, 1, 0)}">0</span>
+                            <span class="admin-report-chart-label" th:text="${point.label}">Mon, 01 Jan</span>
+                        </div>
+                    </div>
+                    <p class="admin-report-definition">Revenue is calculated from Paid payment records.</p>
+                </section>
+
+                <section class="admin-panel admin-report-panel" aria-labelledby="monthly-sales-title">
+                    <div class="admin-panel-heading">
+                        <div>
+                            <p class="admin-eyebrow">LAST 6 MONTHS</p>
+                            <h2 id="monthly-sales-title">Monthly sales</h2>
+                        </div>
+                        <span class="admin-panel-period">KSh</span>
+                    </div>
+                    <div class="admin-report-chart admin-report-chart-monthly" role="list" aria-label="Paid sales by month for the last six months">
+                        <div class="admin-report-chart-column" role="listitem" th:each="point : ${report.monthlySales}"
+                             th:aria-label="|${point.label}: KSh ${#numbers.formatDecimal(point.revenue, 1, 2)}, ${point.paymentCount} paid payments|">
+                            <div class="admin-report-chart-track">
+                                <span class="admin-report-chart-bar" th:style="|height: ${point.heightPercent}%;|"></span>
+                            </div>
+                            <span class="admin-report-chart-value" th:text="${#numbers.formatDecimal(point.revenue, 1, 0)}">0</span>
+                            <span class="admin-report-chart-label" th:text="${point.label}">Jan 2026</span>
+                        </div>
+                    </div>
+                    <p class="admin-report-definition">Monthly totals include paid transactions recorded in each calendar month.</p>
+                </section>
+            </div>
+
+            <div class="admin-report-detail-grid">
+                <section class="admin-panel admin-report-panel" aria-labelledby="best-selling-title">
+                    <div class="admin-panel-heading">
+                        <div>
+                            <p class="admin-eyebrow">FULFILLED SALES</p>
+                            <h2 id="best-selling-title">Best-selling products</h2>
+                        </div>
+                        <span class="admin-panel-period">Delivered orders</span>
+                    </div>
+                    <div class="admin-table-wrap admin-report-table-wrap">
+                        <table class="admin-report-table">
+                            <thead>
+                            <tr>
+                                <th scope="col">Product</th>
+                                <th scope="col">Units sold</th>
+                                <th scope="col">Item value</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="product : ${report.bestSellingProducts}">
+                                <td>
+                                    <strong th:text="${product.productName}">Product name</strong>
+                                    <small class="admin-code" th:text="${product.productSku != null ? product.productSku : 'SKU not recorded'}">SKU</small>
+                                </td>
+                                <td th:text="${product.quantitySold}">0</td>
+                                <td class="admin-price">KSh <span th:text="${#numbers.formatDecimal(product.grossSales, 1, 2)}">0.00</span></td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(report.bestSellingProducts)}">
+                                <td colspan="3" class="admin-report-empty">Delivered order items will appear here when available.</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="admin-report-definition">Ranked by item quantities in delivered orders. Values use order-time price snapshots.</p>
+                </section>
+
+                <section class="admin-panel admin-report-panel" aria-labelledby="inventory-report-title">
+                    <div class="admin-panel-heading">
+                        <div>
+                            <p class="admin-eyebrow">CURRENT STOCK</p>
+                            <h2 id="inventory-report-title">Inventory report</h2>
+                        </div>
+                        <a class="admin-panel-link" th:href="@{/admin/inventory}">Manage stock <span aria-hidden="true">&rarr;</span></a>
+                    </div>
+                    <div class="admin-inventory-summary">
+                        <div><span>Products tracked</span><strong th:text="${report.productCount}">0</strong></div>
+                        <div><span>Units in stock</span><strong th:text="${report.stockUnitCount}">0</strong></div>
+                        <div><span>Low stock (at or below threshold)</span><strong th:text="${report.lowStockProducts.size()}">0</strong></div>
+                    </div>
+                    <div class="admin-report-low-stock" th:if="${!#lists.isEmpty(report.lowStockProducts)}">
+                        <p th:text="|Low stock alert · threshold ${report.lowStockThreshold} units|">Low stock alert</p>
+                        <ul>
+                            <li th:each="product : ${report.lowStockProducts}">
+                                <span th:text="${product.name}">Product</span>
+                                <strong th:text="|${product.stockQuantity} left|">0 left</strong>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="admin-report-no-alert" th:if="${#lists.isEmpty(report.lowStockProducts)}">
+                        No products are currently at or below the low-stock threshold.
+                    </div>
+                </section>
+            </div>
+
+            <section class="admin-panel admin-report-panel admin-report-orders" aria-labelledby="order-report-title">
+                <div class="admin-panel-heading">
+                    <div>
+                        <p class="admin-eyebrow">ORDER PIPELINE</p>
+                        <h2 id="order-report-title">Order report</h2>
+                    </div>
+                    <a class="admin-panel-link" th:href="@{/admin/orders}">View orders <span aria-hidden="true">&rarr;</span></a>
+                </div>
+                <div class="admin-report-order-total">
+                    <span>Total recorded orders</span>
+                    <strong th:text="${report.orderCount}">0</strong>
+                </div>
+                <div class="admin-table-wrap admin-report-table-wrap">
+                    <table class="admin-report-table admin-report-order-table">
+                        <thead>
+                        <tr>
+                            <th scope="col">Status</th>
+                            <th scope="col">Orders</th>
+                            <th scope="col">Order value</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="statusReport : ${report.orderStatuses}">
+                            <td th:text="${statusReport.status.label}">Pending</td>
+                            <td th:text="${statusReport.orderCount}">0</td>
+                            <td class="admin-price">KSh <span th:text="${#numbers.formatDecimal(statusReport.orderValue, 1, 2)}">0.00</span></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="admin-report-definition">Order value reflects recorded order totals; it is separate from paid revenue.</p>
+            </section>
+
+            <footer th:replace="~{fragments/admin :: footer}"></footer>
+        </div>
+    </main>
+</div>
+</body>
+</html>

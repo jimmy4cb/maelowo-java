@@ -3609,3 +3609,337 @@ body {
     color: #a76d16;
     text-decoration: underline;
 }
+
+.admin-reports-content {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.admin-reports-content .admin-page-heading {
+    margin-bottom: 0;
+}
+
+.admin-report-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 13px;
+}
+
+.admin-report-metric {
+    min-width: 0;
+    padding: 17px 18px;
+    border: 1px solid #e8ebe4;
+    border-radius: 11px;
+    background: #fff;
+    box-shadow: 0 4px 12px rgba(33, 54, 38, .025);
+}
+
+.admin-report-metric-label,
+.admin-report-metric small {
+    display: block;
+}
+
+.admin-report-metric-label {
+    color: #7d8a80;
+    font-size: .69rem;
+    font-weight: 650;
+}
+
+.admin-report-metric strong {
+    display: block;
+    margin-top: 13px;
+    color: #203d29;
+    font-size: clamp(1.05rem, 2vw, 1.48rem);
+    font-weight: 790;
+    letter-spacing: -.045em;
+    white-space: nowrap;
+}
+
+.admin-report-metric small {
+    margin-top: 7px;
+    color: #8a948c;
+    font-size: .62rem;
+    line-height: 1.45;
+}
+
+.admin-report-metric-highlight {
+    border-color: #eadfc4;
+    background: linear-gradient(135deg, #fffdf8, #faf5e8);
+}
+
+.admin-report-metric-highlight strong {
+    color: #8a672d;
+}
+
+.admin-report-chart-grid,
+.admin-report-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.admin-report-panel {
+    min-height: 0;
+}
+
+.admin-report-chart {
+    display: grid;
+    height: 190px;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 9px;
+    align-items: end;
+    margin-top: 21px;
+    padding: 4px 2px 0;
+}
+
+.admin-report-chart-monthly {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.admin-report-chart-column {
+    display: flex;
+    min-width: 0;
+    height: 100%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 5px;
+}
+
+.admin-report-chart-track {
+    display: flex;
+    width: min(100%, 30px);
+    height: 125px;
+    align-items: flex-end;
+    overflow: hidden;
+    border-radius: 6px 6px 3px 3px;
+    background: #f0f3ed;
+}
+
+.admin-report-chart-bar {
+    display: block;
+    width: 100%;
+    min-height: 0;
+    border-radius: 6px 6px 3px 3px;
+    background: linear-gradient(180deg, #dca642, #438052);
+    transition: height .2s ease;
+}
+
+.admin-report-chart-value {
+    max-width: 100%;
+    overflow: hidden;
+    color: #6d7b70;
+    font-size: .58rem;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.admin-report-chart-label {
+    max-width: 100%;
+    overflow: hidden;
+    color: #879188;
+    font-size: .56rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.admin-report-definition {
+    margin-top: 14px;
+    color: #879188;
+    font-size: .63rem;
+    line-height: 1.5;
+}
+
+.admin-report-table-wrap {
+    margin-top: 14px;
+}
+
+.admin-report-table {
+    width: 100%;
+    min-width: 330px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.admin-report-table th {
+    padding: 10px 11px;
+    background: #fafbf9;
+    color: #839087;
+    font-size: .61rem;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.admin-report-table td {
+    padding: 11px;
+    border-top: 1px solid #f0f2ed;
+    color: #55655a;
+    font-size: .68rem;
+    vertical-align: middle;
+}
+
+.admin-report-table td:first-child strong,
+.admin-report-table td:first-child small {
+    display: block;
+}
+
+.admin-report-table td:first-child strong {
+    color: #344a39;
+    font-size: .69rem;
+}
+
+.admin-report-table td:first-child small {
+    margin-top: 4px;
+    font-size: .59rem !important;
+}
+
+.admin-report-table .admin-price {
+    font-size: .67rem;
+}
+
+.admin-report-empty {
+    padding: 28px 12px !important;
+    color: #879188 !important;
+    text-align: center;
+}
+
+.admin-inventory-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 17px;
+}
+
+.admin-inventory-summary div {
+    min-width: 0;
+    padding: 11px 9px;
+    border: 1px solid #edf0e9;
+    border-radius: 8px;
+    background: #fbfcf9;
+}
+
+.admin-inventory-summary span,
+.admin-inventory-summary strong {
+    display: block;
+}
+
+.admin-inventory-summary span {
+    min-height: 28px;
+    color: #7d8a80;
+    font-size: .58rem;
+    line-height: 1.4;
+}
+
+.admin-inventory-summary strong {
+    margin-top: 5px;
+    color: #2f5037;
+    font-size: 1.05rem;
+}
+
+.admin-report-low-stock {
+    margin-top: 15px;
+}
+
+.admin-report-low-stock > p {
+    margin-bottom: 7px;
+    color: #9a6b1f;
+    font-size: .63rem;
+    font-weight: 750;
+}
+
+.admin-report-low-stock ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.admin-report-low-stock li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 7px 0;
+    border-top: 1px solid #f0f2ed;
+    color: #59695d;
+    font-size: .65rem;
+}
+
+.admin-report-low-stock li strong {
+    flex: 0 0 auto;
+    color: #a15b3e;
+}
+
+.admin-report-no-alert {
+    margin-top: 17px;
+    padding: 12px;
+    border-radius: 7px;
+    background: #f4f8f1;
+    color: #59715e;
+    font-size: .65rem;
+    line-height: 1.5;
+}
+
+.admin-report-orders {
+    width: 100%;
+}
+
+.admin-report-order-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 14px;
+    padding: 11px 13px;
+    border-radius: 8px;
+    background: #f5f8f2;
+    color: #64736a;
+    font-size: .69rem;
+}
+
+.admin-report-order-total strong {
+    color: #2f5037;
+    font-size: 1.05rem;
+}
+
+@media (max-width: 1000px) {
+    .admin-report-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 760px) {
+    .admin-report-chart-grid,
+    .admin-report-detail-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 520px) {
+    .admin-report-metrics {
+        gap: 9px;
+    }
+
+    .admin-report-metric {
+        padding: 14px 12px;
+    }
+
+    .admin-report-chart {
+        gap: 4px;
+    }
+
+    .admin-report-chart-value {
+        font-size: .51rem;
+    }
+
+    .admin-report-chart-label {
+        font-size: .48rem;
+    }
+
+    .admin-inventory-summary {
+        gap: 5px;
+    }
+
+    .admin-inventory-summary div {
+        padding: 9px 7px;
+    }
+}

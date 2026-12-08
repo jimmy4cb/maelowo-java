@@ -37,6 +37,8 @@ Inventory is managed at `/admin/inventory`. Stock-in, stock-out, and counted-qua
 
 Payment records are displayed at `/admin/payments` when supplied by a trusted order/payment integration. The data model includes M-Pesa as a future payment method, but no live payment requests or credentials are configured. Dashboard revenue totals Paid records only; Pending, Failed, and Refunded amounts are excluded.
 
+Reports are available at `/admin/reports`. Daily, weekly, monthly, and total revenue use Paid payment records; product rankings use item snapshots from delivered orders. Inventory and order summaries reflect current persisted records, and empty reports do not generate sample data.
+
 Run the test suite with:
 
 ```powershell

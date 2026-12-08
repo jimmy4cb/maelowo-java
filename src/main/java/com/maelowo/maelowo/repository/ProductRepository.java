@@ -29,6 +29,9 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     List<Product> findByStockQuantityLessThanEqualOrderByStockQuantityAscNameAsc(Integer threshold);
 
+    @Query("select coalesce(sum(p.stockQuantity), 0) from Product p")
+    long sumStockQuantity();
+
     @Query("""
             select p from Product p
             where (:search is null or :search = ''

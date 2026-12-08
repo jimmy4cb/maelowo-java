@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -26,6 +27,9 @@ public interface CustomerOrderRepository extends JpaRepository<CustomerOrder, Lo
     List<CustomerOrder> findAllByCustomer_IdOrderByCreatedAtDesc(Long customerId);
 
     long countByStatus(OrderStatus status);
+
+    @Query("select coalesce(sum(o.totalAmount), 0) from CustomerOrder o where o.status = :status")
+    BigDecimal sumTotalAmountByStatus(@Param("status") OrderStatus status);
 
     @Query("""
             select distinct o from CustomerOrder o
