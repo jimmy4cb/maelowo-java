@@ -39,6 +39,21 @@ class AdminProductControllerTests {
     private CategoryRepository categoryRepository;
 
     @Test
+    void rendersSignInPageWithoutAuthentication() throws Exception {
+        mockMvc.perform(get("/login"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("login"))
+                .andExpect(content().string(containsString("Welcome back")));
+    }
+
+    @Test
+    @WithMockUser(roles = "USER")
+    void deniesNonAdminUsersFromProductManagement() throws Exception {
+        mockMvc.perform(get("/admin/products"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     @WithMockUser(roles = "ADMIN")
     void rendersProductList() throws Exception {
         mockMvc.perform(get("/admin/products"))
