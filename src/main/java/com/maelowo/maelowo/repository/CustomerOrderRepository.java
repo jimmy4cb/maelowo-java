@@ -23,6 +23,8 @@ public interface CustomerOrderRepository extends JpaRepository<CustomerOrder, Lo
     @EntityGraph(attributePaths = "customer")
     List<CustomerOrder> findTop5ByOrderByCreatedAtDesc();
 
+    List<CustomerOrder> findAllByCustomer_IdOrderByCreatedAtDesc(Long customerId);
+
     long countByStatus(OrderStatus status);
 
     @Query("""

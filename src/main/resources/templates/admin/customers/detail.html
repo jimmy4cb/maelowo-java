@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#193d27">
+    <title th:text="${customer.fullName} + ' | Customers | MaeLowo Foods Admin'">Customer | MaeLowo Foods Admin</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body class="admin-page">
+<div class="admin-shell">
+    <aside th:replace="~{fragments/admin :: sidebar('customers')}"></aside>
+    <main class="admin-main">
+        <header th:replace="~{fragments/admin :: topbar('Customers', ${customer.fullName}, '/admin/customers')}"></header>
+        <div class="admin-content">
+            <div class="admin-page-heading">
+                <div>
+                    <p class="admin-eyebrow">CUSTOMER PROFILE</p>
+                    <h1 th:text="${customer.fullName}">Customer name</h1>
+                    <p class="admin-welcome-copy">Customer since <span th:text="${#temporals.format(customer.registeredAt, 'dd MMM yyyy')}">date</span></p>
+                </div>
+                <a class="admin-secondary-button" th:href="@{/admin/customers}"><span aria-hidden="true">&larr;</span> All customers</a>
+            </div>
+
+            <div class="admin-customer-detail-grid">
+                <section class="admin-panel admin-customer-profile-panel" aria-labelledby="customer-contact-title">
+                    <div class="admin-order-panel-heading">
+                        <p class="admin-eyebrow">CONTACT</p>
+                        <h2 id="customer-contact-title">Customer information</h2>
+                    </div>
+                    <dl class="admin-order-info-list">
+                        <div><dt>Email address</dt><dd th:text="${customer.email != null and !#strings.isEmpty(customer.email) ? customer.email : 'Not provided'}">customer@example.com</dd></div>
+                        <div><dt>Phone number</dt><dd th:text="${customer.phone != null and !#strings.isEmpty(customer.phone) ? customer.phone : 'Not provided'}">Phone</dd></div>
+                        <div><dt>Registration date</dt><dd th:text="${#temporals.format(customer.registeredAt, 'dd MMM yyyy, HH:mm')}">Date</dd></div>
+                    </dl>
+                </section>
+                <section class="admin-panel admin-customer-profile-panel" aria-label="Customer order summary">
+                    <p class="admin-eyebrow">ORDER HISTORY</p>
+                    <p class="admin-customer-total-orders" th:text="${#lists.size(orders)}">0</p>
+                    <p class="admin-muted">orders recorded for this customer</p>
+                    <a class="admin-panel-link" th:href="@{/admin/orders}">Browse all orders <span aria-hidden="true">&rarr;</span></a>
+                </section>
+            </div>
+
+            <section class="admin-panel admin-customer-history-panel" aria-label="Customer order history">
+                <div class="admin-category-intro">
+                    <div><strong>Order history</strong><p>Orders are shown newest first.</p></div>
+                    <span class="admin-category-count" th:text="${#lists.size(orders)} + ' orders'">0 orders</span>
+                </div>
+                <div class="admin-table-wrap">
+                    <table class="admin-product-table admin-order-table">
+                        <thead>
+                        <tr>
+                            <th scope="col">Order</th>
+                            <th scope="col">Placed</th>
+                            <th scope="col">Total</th>
+                            <th scope="col">Status</th>
+                            <th scope="col"><span class="visually-hidden">Actions</span></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="order : ${orders}">
+                            <td><a class="admin-order-reference" th:href="@{/admin/orders/{id}(id=${order.id})}" th:text="${order.reference}">Order reference</a></td>
+                            <td class="admin-order-date" th:text="${#temporals.format(order.createdAt, 'dd MMM yyyy, HH:mm')}">Date</td>
+                            <td class="admin-price">KSh <span th:text="${#numbers.formatDecimal(order.totalAmount, 1, 2)}">0.00</span></td>
+                            <td><span class="admin-order-status" th:classappend="${' is-' + #strings.toLowerCase(order.status.name())}" th:text="${order.status.label}">Pending</span></td>
+                            <td><a class="admin-row-action" th:href="@{/admin/orders/{id}(id=${order.id})}">View order</a></td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(orders)}">
+                            <td colspan="5">
+                                <div class="admin-product-empty">
+                                    <strong>No orders recorded</strong>
+                                    <p>This customer does not have any saved orders yet.</p>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            <footer th:replace="~{fragments/admin :: footer}"></footer>
+        </div>
+    </main>
+</div>
+</body>
+</html>

@@ -25,6 +25,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
@@ -56,7 +57,7 @@ class AdminOrderControllerTests {
 
     @Test
     @WithMockUser(roles = "ADMIN")
-    void rendersOrderListWithGenuineEmptyStateWhenNoOrdersExist() throws Exception {
+    void rendersOrderListEmptySearchStateWhenNoOrdersMatch() throws Exception {
         mockMvc.perform(get("/admin/orders").param("q", "unmatched-order-reference"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("admin/orders/list"))
@@ -93,6 +94,11 @@ class AdminOrderControllerTests {
         item.setUnitPrice(new BigDecimal("125.00"));
         order.addItem(item);
         order = orderRepository.saveAndFlush(order);
+
+        mockMvc.perform(get("/admin"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("totalOrders", orderRepository.count()))
+                .andExpect(model().attribute("pendingOrders", orderRepository.countByStatus(OrderStatus.PENDING)));
 
         mockMvc.perform(get("/admin/orders").param("q", reference.substring(0, 7)))
                 .andExpect(status().isOk())
