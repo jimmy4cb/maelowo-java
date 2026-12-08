@@ -66,7 +66,7 @@ class AdminProductControllerTests {
     @Test
     @Transactional
     @WithMockUser
-    void createsAndDeletesProduct() throws Exception {
+    void createsUpdatesAndDeletesProduct() throws Exception {
         Category category = categoryRepository.findAllByOrderByNameAsc().getFirst();
         String sku = "TEST-" + UUID.randomUUID();
 
@@ -85,6 +85,21 @@ class AdminProductControllerTests {
         Product saved = productRepository.findBySkuIgnoreCase(sku).orElseThrow();
         assertEquals("Test harvest pack", saved.getName());
         assertEquals(category.getId(), saved.getCategory().getId());
+
+        mockMvc.perform(post("/admin/products")
+                        .with(csrf())
+                        .param("id", saved.getId().toString())
+                        .param("name", "Updated harvest pack")
+                        .param("sku", sku)
+                        .param("categoryId", category.getId().toString())
+                        .param("description", "Updated by the admin controller test.")
+                        .param("price", "130.00")
+                        .param("stockQuantity", "6")
+                        .param("active", "false"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin/products"));
+
+        assertEquals("Updated harvest pack", productRepository.findById(saved.getId()).orElseThrow().getName());
 
         mockMvc.perform(post("/admin/products/{id}/delete", saved.getId()).with(csrf()))
                 .andExpect(status().is3xxRedirection())

@@ -41,8 +41,12 @@ class ProductImageStorageTests {
         ProductImageStorage storage = new ProductImageStorage(temporaryDirectory.toString());
         MockMultipartFile unsupported = new MockMultipartFile(
                 "image", "image.svg", "image/svg+xml", "<svg/>".getBytes());
+        MockMultipartFile invalidPng = new MockMultipartFile(
+                "image", "image.png", "image/png", "not an image".getBytes());
 
         assertThrows(IllegalArgumentException.class, () -> storage.store(unsupported));
+        assertThrows(IllegalArgumentException.class, () -> storage.store(invalidPng));
         assertThrows(IOException.class, () -> storage.delete("/uploads/products/../outside.png"));
+        assertThrows(IOException.class, () -> storage.delete("/uploads/products/"));
     }
 }

@@ -73,8 +73,11 @@ public class ProductImageStorage {
             return;
         }
         String filename = imageUrl.substring(PUBLIC_PATH.length());
+        if (filename.isBlank()) {
+            throw new IOException("Could not remove an image without a filename.");
+        }
         Path imagePath = uploadDirectory.resolve(filename).normalize();
-        if (!imagePath.startsWith(uploadDirectory)) {
+        if (!imagePath.startsWith(uploadDirectory) || imagePath.equals(uploadDirectory)) {
             throw new IOException("Could not remove an image outside the upload directory.");
         }
         Files.deleteIfExists(imagePath);
