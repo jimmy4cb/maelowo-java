@@ -27,11 +27,11 @@
     </div>
 </aside>
 
-<header class="admin-topbar" th:fragment="topbar(section, detail)">
+<header class="admin-topbar" th:fragment="topbar(section, detail, sectionHref)">
     <div class="admin-breadcrumb">
         <a th:href="@{/admin}">MaeLowo Foods</a>
         <span aria-hidden="true">/</span>
-        <a th:if="${detail != null}" th:href="@{/admin/products}" th:text="${section}">Products</a>
+        <a th:if="${detail != null}" th:href="${sectionHref}" th:text="${section}">Products</a>
         <strong th:unless="${detail != null}" th:text="${section}">Dashboard</strong>
         <span th:if="${detail != null}" aria-hidden="true">/</span>
         <strong th:if="${detail != null}" th:text="${detail}">Edit product</strong>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#193d27">
+    <title th:text="${category.name} + ' | Categories | MaeLowo Foods Admin'">Category | MaeLowo Foods Admin</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body class="admin-page">
+<div class="admin-shell">
+    <aside th:replace="~{fragments/admin :: sidebar('categories')}"></aside>
+    <main class="admin-main">
+        <header th:replace="~{fragments/admin :: topbar('Categories', ${category.name}, '/admin/categories')}"></header>
+        <div class="admin-content">
+            <div class="admin-page-heading">
+                <div>
+                    <p class="admin-eyebrow">CATEGORY</p>
+                    <h1 th:text="${category.name}">Category name</h1>
+                    <p class="admin-welcome-copy"><span th:text="${#lists.size(products)}">0</span> products assigned to this category.</p>
+                </div>
+                <div class="admin-heading-actions">
+                    <a class="admin-secondary-button" th:href="@{/admin/categories/{id}/edit(id=${category.id})}">Edit category</a>
+                    <a class="admin-primary-button" th:href="@{/admin/products/new}"><span aria-hidden="true">+</span> Add product</a>
+                </div>
+            </div>
+
+            <section class="admin-panel admin-product-list-panel" aria-label="Products in category">
+                <div class="admin-category-intro">
+                    <div><strong>Products in this category</strong><p>Product assignments are managed from the product form.</p></div>
+                    <a class="admin-panel-link" th:href="@{/admin/categories}"><span aria-hidden="true">&larr;</span> All categories</a>
+                </div>
+                <div class="admin-table-wrap">
+                    <table class="admin-product-table">
+                        <thead>
+                        <tr>
+                            <th scope="col">Product</th>
+                            <th scope="col">SKU</th>
+                            <th scope="col">Price</th>
+                            <th scope="col">Stock</th>
+                            <th scope="col">Status</th>
+                            <th scope="col"><span class="visually-hidden">Actions</span></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="product : ${products}">
+                            <td>
+                                <div class="admin-product-identity">
+                                    <div class="admin-product-thumb">
+                                        <img th:if="${product.imageUrl != null and !#strings.isEmpty(product.imageUrl)}" th:src="${product.imageUrl}" th:alt="${product.name}">
+                                        <span th:unless="${product.imageUrl != null and !#strings.isEmpty(product.imageUrl)}" aria-hidden="true">MF</span>
+                                    </div>
+                                    <strong th:text="${product.name}">Product name</strong>
+                                </div>
+                            </td>
+                            <td class="admin-code" th:text="${product.sku != null ? product.sku : '—'}">SKU</td>
+                            <td class="admin-price">KSh <span th:text="${#numbers.formatDecimal(product.price, 1, 2)}">0.00</span></td>
+                            <td th:text="${product.stockQuantity}">0</td>
+                            <td><span class="admin-status-pill" th:classappend="${product.active} ? ' is-active' : ' is-inactive'" th:text="${product.active ? 'Active' : 'Inactive'}">Active</span></td>
+                            <td><a class="admin-row-action" th:href="@{/admin/products/{id}/edit(id=${product.id})}">Edit product</a></td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(products)}">
+                            <td colspan="6">
+                                <div class="admin-product-empty">
+                                    <span class="admin-empty-icon" aria-hidden="true">PR</span>
+                                    <strong>No products in this category</strong>
+                                    <p>Add a product and assign it to this category to see it here.</p>
+                                    <a class="admin-panel-link" th:href="@{/admin/products/new}">Add a product <span aria-hidden="true">&rarr;</span></a>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            <footer th:replace="~{fragments/admin :: footer}"></footer>
+        </div>
+    </main>
+</div>
+</body>
+</html>

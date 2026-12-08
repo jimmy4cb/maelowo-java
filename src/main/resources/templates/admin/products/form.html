@@ -12,7 +12,7 @@
     <aside th:replace="~{fragments/admin :: sidebar('products')}"></aside>
 
     <main class="admin-main">
-        <header th:replace="~{fragments/admin :: topbar('Products', ${formTitle})}"></header>
+        <header th:replace="~{fragments/admin :: topbar('Products', ${formTitle}, '/admin/products')}"></header>
 
         <div class="admin-content">
             <div class="admin-page-heading">

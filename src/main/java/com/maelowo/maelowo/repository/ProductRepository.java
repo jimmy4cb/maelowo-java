@@ -23,6 +23,10 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     Optional<Product> findBySkuIgnoreCase(String sku);
 
+    boolean existsByCategory_Id(Long categoryId);
+
+    List<Product> findAllByCategory_IdOrderByNameAsc(Long categoryId);
+
     @Query("""
             select p from Product p
             where (:search is null or :search = ''

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#193d27">
+    <title th:text="${formTitle} + ' | MaeLowo Foods Admin'">Category | MaeLowo Foods Admin</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body class="admin-page">
+<div class="admin-shell">
+    <aside th:replace="~{fragments/admin :: sidebar('categories')}"></aside>
+    <main class="admin-main">
+        <header th:replace="~{fragments/admin :: topbar('Categories', ${formTitle}, '/admin/categories')}"></header>
+        <div class="admin-content">
+            <div class="admin-page-heading">
+                <div>
+                    <p class="admin-eyebrow">CATALOGUE</p>
+                    <h1 th:text="${formTitle}">Category</h1>
+                    <p class="admin-welcome-copy">Use a clear name customers can understand.</p>
+                </div>
+                <a class="admin-secondary-button" th:href="@{/admin/categories}"><span aria-hidden="true">&larr;</span> Back to categories</a>
+            </div>
+            <form class="admin-category-form admin-panel" method="post" th:action="@{/admin/categories}" th:object="${categoryForm}">
+                <input type="hidden" th:field="*{id}">
+                <div class="admin-form-section">
+                    <div class="admin-form-section-heading">
+                        <h2>Category details</h2>
+                        <p>Products can be assigned to this category from product management.</p>
+                    </div>
+                    <div class="admin-form-field admin-category-name-field">
+                        <label for="name">Category name <span aria-hidden="true">*</span></label>
+                        <input id="name" type="text" th:field="*{name}" maxlength="100" required autocomplete="off" placeholder="e.g. Cereals and Grains">
+                        <small class="admin-field-hint">Category names must be unique.</small>
+                        <small class="admin-field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Name error</small>
+                    </div>
+                </div>
+                <div class="admin-form-actions">
+                    <a class="admin-secondary-button" th:href="@{/admin/categories}">Cancel</a>
+                    <button class="admin-primary-button" type="submit" th:text="${categoryForm.id == null ? 'Create category' : 'Save changes'}">Save category</button>
+                </div>
+            </form>
+            <footer th:replace="~{fragments/admin :: footer}"></footer>
+        </div>
+    </main>
+</div>
+</body>
+</html>

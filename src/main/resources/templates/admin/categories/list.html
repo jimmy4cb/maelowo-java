@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#193d27">
+    <title>Categories | MaeLowo Foods Admin</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body class="admin-page">
+<div class="admin-shell">
+    <aside th:replace="~{fragments/admin :: sidebar('categories')}"></aside>
+    <main class="admin-main">
+        <header th:replace="~{fragments/admin :: topbar('Categories', null, null)}"></header>
+        <div class="admin-content">
+            <div class="admin-page-heading">
+                <div>
+                    <p class="admin-eyebrow">CATALOGUE</p>
+                    <h1>Categories</h1>
+                    <p class="admin-welcome-copy">Organize products into clear, easy-to-browse groups.</p>
+                </div>
+                <a class="admin-primary-button" th:href="@{/admin/categories/new}"><span aria-hidden="true">+</span> Add category</a>
+            </div>
+
+            <div th:replace="~{fragments/admin :: notifications}"></div>
+
+            <section class="admin-panel admin-category-list-panel" aria-label="Product categories">
+                <div class="admin-category-intro">
+                    <div><strong>All categories</strong><p>Open a category to see its products.</p></div>
+                    <span class="admin-category-count" th:text="${#lists.size(categories)} + ' categories'">0 categories</span>
+                </div>
+                <div class="admin-table-wrap">
+                    <table class="admin-product-table admin-category-table">
+                        <thead>
+                        <tr>
+                            <th scope="col">Category</th>
+                            <th scope="col">Products</th>
+                            <th scope="col"><span class="visually-hidden">Actions</span></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="category : ${categories}">
+                            <td>
+                                <a class="admin-category-name" th:href="@{/admin/categories/{id}(id=${category.id})}">
+                                    <span class="admin-category-mark" aria-hidden="true">CA</span>
+                                    <span><strong th:text="${category.name}">Category name</strong><small>View products in this category</small></span>
+                                </a>
+                            </td>
+                            <td><span class="admin-category-product-count" th:text="${category.productCount}">0</span> <span class="admin-muted">products</span></td>
+                            <td>
+                                <div class="admin-row-actions">
+                                    <a class="admin-row-action" th:href="@{/admin/categories/{id}/edit(id=${category.id})}">Edit</a>
+                                    <form th:action="@{/admin/categories/{id}/delete(id=${category.id})}" method="post" onsubmit="return confirm('Delete this category? Products assigned to it must be moved first.');">
+                                        <button class="admin-row-delete" type="submit">Delete</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(categories)}">
+                            <td colspan="3">
+                                <div class="admin-product-empty">
+                                    <span class="admin-empty-icon" aria-hidden="true">CA</span>
+                                    <strong>No categories yet</strong>
+                                    <p>Create a category to organize your products.</p>
+                                    <a class="admin-panel-link" th:href="@{/admin/categories/new}">Add a category <span aria-hidden="true">&rarr;</span></a>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            <footer th:replace="~{fragments/admin :: footer}"></footer>
+        </div>
+    </main>
+</div>
+</body>
+</html>
