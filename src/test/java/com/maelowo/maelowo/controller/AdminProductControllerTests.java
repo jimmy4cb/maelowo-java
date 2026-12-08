@@ -1,16 +1,27 @@
 package com.maelowo.maelowo.controller;
 
+import com.maelowo.maelowo.entity.Category;
+import com.maelowo.maelowo.entity.Product;
+import com.maelowo.maelowo.repository.CategoryRepository;
+import com.maelowo.maelowo.repository.ProductRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
@@ -20,6 +31,12 @@ class AdminProductControllerTests {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private ProductRepository productRepository;
+
+    @Autowired
+    private CategoryRepository categoryRepository;
 
     @Test
     @WithMockUser
@@ -44,5 +61,35 @@ class AdminProductControllerTests {
     void rejectsProductChangesWithoutCsrfToken() throws Exception {
         mockMvc.perform(post("/admin/products"))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @Transactional
+    @WithMockUser
+    void createsAndDeletesProduct() throws Exception {
+        Category category = categoryRepository.findAllByOrderByNameAsc().getFirst();
+        String sku = "TEST-" + UUID.randomUUID();
+
+        mockMvc.perform(post("/admin/products")
+                        .with(csrf())
+                        .param("name", "Test harvest pack")
+                        .param("sku", sku)
+                        .param("categoryId", category.getId().toString())
+                        .param("description", "A product created by the admin controller test.")
+                        .param("price", "125.50")
+                        .param("stockQuantity", "8")
+                        .param("active", "true"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin/products"));
+
+        Product saved = productRepository.findBySkuIgnoreCase(sku).orElseThrow();
+        assertEquals("Test harvest pack", saved.getName());
+        assertEquals(category.getId(), saved.getCategory().getId());
+
+        mockMvc.perform(post("/admin/products/{id}/delete", saved.getId()).with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin/products"));
+
+        assertFalse(productRepository.existsById(saved.getId()));
     }
 }
