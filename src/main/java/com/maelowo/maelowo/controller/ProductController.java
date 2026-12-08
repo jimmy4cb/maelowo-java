@@ -1,8 +1,8 @@
 
 package com.maelowo.maelowo.controller;
 
-import com.maelowo.maelowo.entity.Product;
 import com.maelowo.maelowo.dto.ProductResponse;
+import com.maelowo.maelowo.entity.Product;
 import com.maelowo.maelowo.service.ProductService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -39,7 +39,8 @@ public class ProductController {
     public ProductResponse addProduct(@Valid @RequestBody Product product) {
         Product savedProduct = productService.saveProduct(product);
         return productService.getProductResponseById(savedProduct.getId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR));
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.INTERNAL_SERVER_ERROR, "The saved product response could not be loaded."));
     }
 
     @PutMapping("/{id}")
@@ -60,7 +61,8 @@ public class ProductController {
         try {
             Product savedProduct = productService.saveProduct(existingProduct);
             return productService.getProductResponseById(savedProduct.getId())
-                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR));
+                    .orElseThrow(() -> new ResponseStatusException(
+                            HttpStatus.INTERNAL_SERVER_ERROR, "The saved product response could not be loaded."));
         } catch (ObjectOptimisticLockingFailureException ex) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT, "The product changed in another session. Reload it and retry.", ex);

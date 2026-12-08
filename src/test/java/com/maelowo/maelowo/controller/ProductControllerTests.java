@@ -1,6 +1,8 @@
 package com.maelowo.maelowo.controller;
 
 import com.maelowo.maelowo.entity.Product;
+import com.maelowo.maelowo.entity.Category;
+import com.maelowo.maelowo.repository.CategoryRepository;
 import com.maelowo.maelowo.repository.ProductRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,14 +35,22 @@ class ProductControllerTests {
     @Autowired
     private ProductRepository productRepository;
 
+    @Autowired
+    private CategoryRepository categoryRepository;
+
     @Test
     @Transactional
     void publicApiReturnsActiveProductFieldsWithoutInternalStockOrStatus() throws Exception {
         Product product = createProduct("Public API product " + UUID.randomUUID(), true, 12);
+        Category category = categoryRepository.saveAndFlush(
+                new Category("Public API category " + UUID.randomUUID()));
+        product.setCategory(category);
+        product = productRepository.saveAndFlush(product);
 
         mockMvc.perform(get("/api/products/{id}", product.getId()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value(product.getName()))
+                .andExpect(jsonPath("$.categoryName").value(category.getName()))
                 .andExpect(jsonPath("$.inStock").value(true))
                 .andExpect(jsonPath("$.stockQuantity").doesNotExist())
                 .andExpect(jsonPath("$.active").doesNotExist());
