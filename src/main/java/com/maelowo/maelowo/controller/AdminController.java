@@ -4,6 +4,7 @@ package com.maelowo.maelowo.controller;
 import com.maelowo.maelowo.service.CustomerService;
 import com.maelowo.maelowo.service.InventoryService;
 import com.maelowo.maelowo.service.OrderService;
+import com.maelowo.maelowo.service.PaymentService;
 import com.maelowo.maelowo.service.ProductService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -16,16 +17,19 @@ public class AdminController {
     private final OrderService orderService;
     private final CustomerService customerService;
     private final InventoryService inventoryService;
+    private final PaymentService paymentService;
 
     public AdminController(
             ProductService productService,
             OrderService orderService,
             CustomerService customerService,
-            InventoryService inventoryService) {
+            InventoryService inventoryService,
+            PaymentService paymentService) {
         this.productService = productService;
         this.orderService = orderService;
         this.customerService = customerService;
         this.inventoryService = inventoryService;
+        this.paymentService = paymentService;
     }
 
     @GetMapping("/admin")
@@ -37,6 +41,7 @@ public class AdminController {
         model.addAttribute("totalCustomers", customerService.getCustomerCount());
         model.addAttribute("recentCustomers", customerService.getRecentCustomers());
         model.addAttribute("lowStockProducts", inventoryService.getLowStockProducts());
+        model.addAttribute("totalRevenue", paymentService.getPaidRevenue());
         return "admin";
     }
 }

@@ -3563,3 +3563,49 @@ body {
         margin-left: 16px;
     }
 }
+
+.admin-payment-table {
+    min-width: 1080px;
+}
+
+.admin-payment-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    margin-bottom: 17px;
+    padding: 13px 15px;
+    border: 1px solid #dfe8db;
+    border-radius: 9px;
+    background: #f5f8f2;
+    color: #64736a;
+}
+
+.admin-payment-note-mark {
+    display: grid;
+    width: 23px;
+    height: 23px;
+    flex: 0 0 23px;
+    place-items: center;
+    border-radius: 50%;
+    background: #e6eee0;
+    color: #426d49;
+    font-size: .73rem;
+    font-weight: 800;
+}
+
+.admin-payment-note p {
+    font-size: .69rem;
+    line-height: 1.55;
+}
+
+.admin-payment-customer {
+    color: #344a39;
+    font-size: .7rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.admin-payment-customer:hover {
+    color: #a76d16;
+    text-decoration: underline;
+}

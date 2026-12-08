@@ -42,8 +42,8 @@
                 </article>
                 <article class="admin-metric-card admin-metric-highlight">
                     <div class="admin-metric-top"><span>Total revenue</span><span class="admin-metric-icon">KSh</span></div>
-                    <p class="admin-metric-value admin-metric-unavailable">&mdash;</p>
-                    <p class="admin-metric-foot">Available when order and payment data is added</p>
+                    <p class="admin-metric-value">KSh <span th:text="${#numbers.formatDecimal(totalRevenue, 1, 2)}">0.00</span></p>
+                    <p class="admin-metric-foot">Paid payment records only</p>
                 </article>
                 <article class="admin-metric-card">
                     <div class="admin-metric-top"><span>Pending orders</span><span class="admin-metric-icon">PE</span></div>

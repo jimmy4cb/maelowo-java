@@ -35,6 +35,8 @@ Customer records and order history are available under `/admin/customers`. Custo
 
 Inventory is managed at `/admin/inventory`. Stock-in, stock-out, and counted-quantity adjustments are recorded with an audit reason and administrator. Stock-outs cannot make inventory negative. The low-stock threshold defaults to 5 units and can be changed with `MAELOWO_LOW_STOCK_THRESHOLD`. Nonzero opening stock is recorded as an inventory movement, and later product edits cannot bypass the inventory ledger.
 
+Payment records are displayed at `/admin/payments` when supplied by a trusted order/payment integration. The data model includes M-Pesa as a future payment method, but no live payment requests or credentials are configured. Dashboard revenue totals Paid records only; Pending, Failed, and Refunded amounts are excluded.
+
 Run the test suite with:
 
 ```powershell

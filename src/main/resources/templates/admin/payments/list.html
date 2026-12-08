@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#193d27">
+    <title>Payments | MaeLowo Foods Admin</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body class="admin-page">
+<div class="admin-shell">
+    <aside th:replace="~{fragments/admin :: sidebar('payments')}"></aside>
+    <main class="admin-main">
+        <header th:replace="~{fragments/admin :: topbar('Payments', null, null)}"></header>
+        <div class="admin-content">
+            <div class="admin-page-heading">
+                <div>
+                    <p class="admin-eyebrow">TRANSACTIONS</p>
+                    <h1>Payments</h1>
+                    <p class="admin-welcome-copy">Review payment records linked to customer orders.</p>
+                </div>
+            </div>
+
+            <section class="admin-payment-note">
+                <span class="admin-payment-note-mark" aria-hidden="true">i</span>
+                <p>Payment records are read-only and must come from a trusted checkout or payment integration. M-Pesa is prepared as a payment method; live payments are not enabled.</p>
+            </section>
+
+            <section class="admin-panel admin-product-list-panel" aria-label="Payment records">
+                <form class="admin-product-filters" method="get" th:action="@{/admin/payments}">
+                    <label class="admin-search-field">
+                        <span class="visually-hidden">Search payments</span>
+                        <span aria-hidden="true">&#9906;</span>
+                        <input type="search" name="q" placeholder="Search order, transaction or customer" th:value="${q}">
+                    </label>
+                    <label class="admin-filter-field">
+                        <span class="visually-hidden">Filter by payment status</span>
+                        <select name="status">
+                            <option value="" th:selected="${status == ''}">All statuses</option>
+                            <option th:each="paymentStatus : ${paymentStatuses}" th:value="${paymentStatus.name()}"
+                                    th:text="${paymentStatus.label}" th:selected="${status == paymentStatus.name()}">Status</option>
+                        </select>
+                    </label>
+                    <button class="admin-filter-button" type="submit">Apply filters</button>
+                    <a class="admin-clear-filters" th:href="@{/admin/payments}">Clear</a>
+                </form>
+
+                <div class="admin-table-wrap">
+                    <table class="admin-product-table admin-payment-table">
+                        <thead>
+                        <tr>
+                            <th scope="col">Order reference</th>
+                            <th scope="col">Customer</th>
+                            <th scope="col">Amount</th>
+                            <th scope="col">Method</th>
+                            <th scope="col">Payment status</th>
+                            <th scope="col">Transaction reference</th>
+                            <th scope="col">Payment date</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="payment : ${payments}">
+                            <td><a class="admin-order-reference" th:href="@{/admin/orders/{id}(id=${payment.order.id})}" th:text="${payment.order.reference}">Order reference</a></td>
+                            <td>
+                                <a class="admin-payment-customer" th:href="@{/admin/customers/{id}(id=${payment.order.customer.id})}"
+                                   th:text="${payment.order.customer.fullName}">Customer</a>
+                            </td>
+                            <td class="admin-price">KSh <span th:text="${#numbers.formatDecimal(payment.amount, 1, 2)}">0.00</span></td>
+                            <td th:text="${payment.method.label}">M-Pesa</td>
+                            <td><span class="admin-order-status" th:classappend="${' is-' + #strings.toLowerCase(payment.status.name())}"
+                                      th:text="${payment.status.label}">Pending</span></td>
+                            <td class="admin-code" th:text="${payment.transactionReference != null and !#strings.isEmpty(payment.transactionReference) ? payment.transactionReference : 'Not available'}">Transaction reference</td>
+                            <td class="admin-order-date" th:text="${#temporals.format(payment.paymentDate, 'dd MMM yyyy, HH:mm')}">Date</td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(payments)}">
+                            <td colspan="7">
+                                <div class="admin-product-empty">
+                                    <span class="admin-empty-icon" aria-hidden="true">PM</span>
+                                    <strong th:text="${#strings.isEmpty(q) and #strings.isEmpty(status) ? 'No payment records yet' : 'No matching payments'}">No payment records yet</strong>
+                                    <p th:text="${#strings.isEmpty(q) and #strings.isEmpty(status) ? 'Payments will appear here when trusted payment records are connected.' : 'Try a different search or payment status.'}">Payments will appear here when trusted payment records are connected.</p>
+                                    <a th:if="${!#strings.isEmpty(q) or !#strings.isEmpty(status)}" class="admin-panel-link" th:href="@{/admin/payments}">Show all payments <span aria-hidden="true">&rarr;</span></a>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            <footer th:replace="~{fragments/admin :: footer}"></footer>
+        </div>
+    </main>
+</div>
+</body>
+</html>
