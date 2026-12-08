@@ -7,16 +7,12 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.util.List;
-
 @Repository
 public interface InventoryMovementRepository extends JpaRepository<InventoryMovement, Long> {
 
-    List<InventoryMovement> findTop50ByOrderByOccurredAtDesc();
-
     List<InventoryMovement> findAllByProduct_IdOrderByOccurredAtDesc(Long productId);
 
-    @Modifying
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("update InventoryMovement m set m.product = null where m.product.id = :productId")
     int detachProductReferences(@Param("productId") Long productId);
 }

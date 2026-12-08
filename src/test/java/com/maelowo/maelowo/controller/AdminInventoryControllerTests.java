@@ -64,7 +64,7 @@ class AdminInventoryControllerTests {
                 .andExpect(view().name("admin/inventory/list"))
                 .andExpect(content().string(containsString(product.getName())))
                 .andExpect(content().string(containsString(lowStockProduct.getName())))
-                .andExpect(content().string(containsString("5 units")));
+                .andExpect(content().string(containsString("Low stock")));
 
         mockMvc.perform(get("/admin/inventory/{id}/adjust", product.getId()))
                 .andExpect(status().isOk())

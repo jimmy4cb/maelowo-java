@@ -3437,6 +3437,31 @@ body {
     margin-top: 17px;
 }
 
+.admin-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 19px;
+    border-top: 1px solid #edf0e9;
+    color: #78867b;
+    font-size: .68rem;
+}
+
+.admin-pagination a {
+    color: #426d49;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.admin-pagination a:hover {
+    text-decoration: underline;
+}
+
+.admin-pagination strong {
+    color: #344a39;
+}
+
 .admin-movement-table {
     min-width: 980px;
 }

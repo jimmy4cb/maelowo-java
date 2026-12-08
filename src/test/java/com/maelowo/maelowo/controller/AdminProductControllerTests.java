@@ -22,6 +22,7 @@ import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -130,7 +131,8 @@ class AdminProductControllerTests {
         assertEquals("Test harvest pack", saved.getName());
         assertEquals(category.getId(), saved.getCategory().getId());
         assertEquals(8, saved.getStockQuantity());
-        assertEquals(1, inventoryMovementRepository.findAllByProduct_IdOrderByOccurredAtDesc(saved.getId()).size());
+        var openingMovement = inventoryMovementRepository.findAllByProduct_IdOrderByOccurredAtDesc(saved.getId()).getFirst();
+        assertEquals(8, openingMovement.getStockAfter());
 
         mockMvc.perform(post("/admin/products")
                         .with(csrf())
@@ -153,6 +155,9 @@ class AdminProductControllerTests {
                 .andExpect(redirectedUrl("/admin/products"));
 
         assertFalse(productRepository.existsById(saved.getId()));
+        var preservedMovement = inventoryMovementRepository.findById(openingMovement.getId()).orElseThrow();
+        assertNull(preservedMovement.getProduct());
+        assertEquals("Test harvest pack", preservedMovement.getProductName());
     }
 
     @Test

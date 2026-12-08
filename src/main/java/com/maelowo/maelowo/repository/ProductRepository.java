@@ -2,9 +2,7 @@
 package com.maelowo.maelowo.repository;
 
 import com.maelowo.maelowo.entity.Product;
-import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -30,10 +28,6 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     List<Product> findAllByCategory_IdOrderByNameAsc(Long categoryId);
 
     List<Product> findByStockQuantityLessThanEqualOrderByStockQuantityAscNameAsc(Integer threshold);
-
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("select p from Product p where p.id = :id")
-    Optional<Product> findByIdForInventoryUpdate(@Param("id") Long id);
 
     @Query("""
             select p from Product p

@@ -88,8 +88,8 @@
 
             <section class="admin-panel admin-inventory-history-panel" aria-label="Recent inventory movements">
                 <div class="admin-category-intro">
-                    <div><strong>Recent stock movements</strong><p>Latest 50 inventory events, including opening stock.</p></div>
-                    <span class="admin-category-count" th:text="${#lists.size(movements)} + ' movements'">0 movements</span>
+                    <div><strong>Stock movement history</strong><p>All inventory events, newest first.</p></div>
+                    <span class="admin-category-count" th:text="${movementPage.totalElements} + ' movements'">0 movements</span>
                 </div>
                 <div class="admin-table-wrap">
                     <table class="admin-product-table admin-movement-table">
@@ -105,7 +105,7 @@
                         </tr>
                         </thead>
                         <tbody>
-                        <tr th:each="movement : ${movements}">
+                        <tr th:each="movement : ${movementPage.content}">
                             <td class="admin-order-date" th:text="${#temporals.format(movement.occurredAt, 'dd MMM yyyy, HH:mm')}">Date</td>
                             <td>
                                 <div class="admin-order-customer">
@@ -120,7 +120,7 @@
                             <td class="admin-movement-reason" th:text="${movement.reason}">Reason</td>
                             <td th:text="${movement.performedBy}">Admin</td>
                         </tr>
-                        <tr th:if="${#lists.isEmpty(movements)}">
+                        <tr th:if="${movementPage.totalElements == 0}">
                             <td colspan="7">
                                 <div class="admin-product-empty">
                                     <strong>No stock movements recorded</strong>
@@ -128,9 +128,22 @@
                                 </div>
                             </td>
                         </tr>
+                        <tr th:if="${movementPage.totalElements > 0 and #lists.isEmpty(movementPage.content)}">
+                            <td colspan="7">
+                                <div class="admin-product-empty">
+                                    <strong>No movements on this page</strong>
+                                    <p>Choose another page to review the saved history.</p>
+                                </div>
+                            </td>
+                        </tr>
                         </tbody>
                     </table>
                 </div>
+                <nav class="admin-pagination" aria-label="Inventory history pages" th:if="${movementPage.totalPages > 1}">
+                    <a th:if="${movementPage.hasPrevious()}" th:href="@{/admin/inventory(page=${movementPage.number - 1}, q=${q})}">&larr; Newer</a>
+                    <span>Page <strong th:text="${movementPage.number + 1}">1</strong> of <strong th:text="${movementPage.totalPages}">1</strong></span>
+                    <a th:if="${movementPage.hasNext()}" th:href="@{/admin/inventory(page=${movementPage.number + 1}, q=${q})}">Older &rarr;</a>
+                </nav>
             </section>
             <footer th:replace="~{fragments/admin :: footer}"></footer>
         </div>

@@ -10,6 +10,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -134,6 +135,11 @@ public class AdminProductController {
         } catch (DataIntegrityViolationException ex) {
             deleteUploadedImageIfPresent(uploadedImageUrl);
             bindingResult.reject("product.save.conflict", "The product could not be saved. Check that the SKU is unique and try again.");
+            prepareForm(model, form, form.getId() == null ? "Add product" : "Edit product", oldImageUrl);
+            return "admin/products/form";
+        } catch (ObjectOptimisticLockingFailureException ex) {
+            deleteUploadedImageIfPresent(uploadedImageUrl);
+            bindingResult.reject("product.save.concurrent", "This product changed in another session. Reload it and try again.");
             prepareForm(model, form, form.getId() == null ? "Add product" : "Edit product", oldImageUrl);
             return "admin/products/form";
         }

@@ -7,6 +7,9 @@ import com.maelowo.maelowo.entity.StockChangeType;
 import com.maelowo.maelowo.repository.InventoryMovementRepository;
 import com.maelowo.maelowo.repository.ProductRepository;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -45,8 +48,8 @@ public class InventoryService {
     }
 
     @Transactional(readOnly = true)
-    public List<InventoryMovement> getRecentMovements() {
-        return movementRepository.findTop50ByOrderByOccurredAtDesc();
+    public Page<InventoryMovement> getMovementHistory(int page) {
+        return movementRepository.findAll(PageRequest.of(page, 25, Sort.by(Sort.Direction.DESC, "occurredAt")));
     }
 
     @Transactional(readOnly = true)
@@ -76,7 +79,7 @@ public class InventoryService {
         if (!StringUtils.hasText(performedBy) || performedBy.length() > 255) {
             throw new InvalidStockChangeException("The administrator identity is invalid.");
         }
-        Product product = productRepository.findByIdForInventoryUpdate(productId)
+        Product product = productRepository.findById(productId)
                 .orElseThrow(() -> new ProductNotFoundException(productId));
         int stockBefore = product.getStockQuantity();
         int stockAfter = switch (changeType) {

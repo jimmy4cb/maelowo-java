@@ -5,6 +5,7 @@ import com.maelowo.maelowo.entity.StockChangeType;
 import com.maelowo.maelowo.service.InventoryService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -29,10 +30,16 @@ public class AdminInventoryController {
     }
 
     @GetMapping
-    public String inventory(@RequestParam(defaultValue = "") String q, Model model) {
+    public String inventory(
+            @RequestParam(defaultValue = "") String q,
+            @RequestParam(defaultValue = "0") int page,
+            Model model) {
+        if (page < 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Inventory history page must not be negative.");
+        }
         model.addAttribute("products", inventoryService.searchInventoryProducts(q));
         model.addAttribute("lowStockProducts", inventoryService.getLowStockProducts());
-        model.addAttribute("movements", inventoryService.getRecentMovements());
+        model.addAttribute("movementPage", inventoryService.getMovementHistory(page));
         model.addAttribute("lowStockThreshold", inventoryService.getLowStockThreshold());
         model.addAttribute("q", q);
         return "admin/inventory/list";
@@ -84,6 +91,10 @@ public class AdminInventoryController {
         } catch (InventoryService.InvalidStockChangeException ex) {
             bindingResult.rejectValue("quantity", "inventory.stock.invalid", ex.getMessage());
             prepareAdjustmentForm(model, product, form);
+            return "admin/inventory/adjust";
+        } catch (ObjectOptimisticLockingFailureException ex) {
+            bindingResult.reject("inventory.stock.concurrent", "Stock changed during this update. Reload the page and try again.");
+            prepareAdjustmentForm(model, findProduct(productId), form);
             return "admin/inventory/adjust";
         }
 
