@@ -81,6 +81,10 @@ class AdminCustomerControllerTests {
                 .andExpect(content().string(containsString("+254701234567")))
                 .andExpect(content().string(containsString("1")));
 
+        mockMvc.perform(get("/admin/customers").param("q", "1234567"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString(customer.getFullName())));
+
         mockMvc.perform(get("/admin/customers/{id}", customer.getId()))
                 .andExpect(status().isOk())
                 .andExpect(view().name("admin/customers/detail"))
