@@ -1,6 +1,7 @@
 
 package com.maelowo.maelowo.service;
 
+import com.maelowo.maelowo.dto.ProductResponse;
 import com.maelowo.maelowo.entity.Product;
 import com.maelowo.maelowo.entity.InventoryMovement;
 import com.maelowo.maelowo.entity.InventoryMovementType;
@@ -35,8 +36,16 @@ public class ProductService {
         return productRepository.findById(id);
     }
 
-    public Optional<Product> getActiveProductById(Long id) {
-        return productRepository.findByIdAndActiveTrue(id);
+    public List<ProductResponse> getActiveProductResponses() {
+        return productRepository.findActiveProductResponses();
+    }
+
+    public Optional<ProductResponse> getActiveProductResponseById(Long id) {
+        return productRepository.findActiveProductResponseById(id);
+    }
+
+    public Optional<ProductResponse> getProductResponseById(Long id) {
+        return productRepository.findProductResponseById(id);
     }
 
     public List<Product> searchProducts(String name) {

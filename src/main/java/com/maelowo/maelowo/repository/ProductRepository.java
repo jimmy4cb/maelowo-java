@@ -1,8 +1,8 @@
 
 package com.maelowo.maelowo.repository;
 
+import com.maelowo.maelowo.dto.ProductResponse;
 import com.maelowo.maelowo.entity.Product;
-import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -14,11 +14,38 @@ import java.util.Optional;
 @Repository
 public interface ProductRepository extends JpaRepository<Product, Long> {
 
-    @EntityGraph(attributePaths = "category")
     List<Product> findByActiveTrue();
 
-    @EntityGraph(attributePaths = "category")
-    Optional<Product> findByIdAndActiveTrue(Long id);
+    @Query("""
+            select new com.maelowo.maelowo.dto.ProductResponse(
+                p.id, p.name, p.sku, category.name, p.description, p.price, p.imageUrl,
+                case when p.stockQuantity > 0 then true else false end)
+            from Product p
+            left join p.category category
+            where p.active = true
+            order by p.name
+            """)
+    List<ProductResponse> findActiveProductResponses();
+
+    @Query("""
+            select new com.maelowo.maelowo.dto.ProductResponse(
+                p.id, p.name, p.sku, category.name, p.description, p.price, p.imageUrl,
+                case when p.stockQuantity > 0 then true else false end)
+            from Product p
+            left join p.category category
+            where p.id = :id and p.active = true
+            """)
+    Optional<ProductResponse> findActiveProductResponseById(@Param("id") Long id);
+
+    @Query("""
+            select new com.maelowo.maelowo.dto.ProductResponse(
+                p.id, p.name, p.sku, category.name, p.description, p.price, p.imageUrl,
+                case when p.stockQuantity > 0 then true else false end)
+            from Product p
+            left join p.category category
+            where p.id = :id
+            """)
+    Optional<ProductResponse> findProductResponseById(@Param("id") Long id);
 
     List<Product> findByNameContainingIgnoreCase(String name);
 

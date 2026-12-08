@@ -24,23 +24,22 @@ public class ProductController {
 
     @GetMapping
     public List<ProductResponse> getAllProducts() {
-        return productService.getActiveProducts().stream()
-                .map(ProductResponse::from)
-                .toList();
+        return productService.getActiveProductResponses();
     }
 
     @GetMapping("/{id}")
     public ProductResponse getProductById(@PathVariable Long id) {
-        Product product = productService.getActiveProductById(id)
+        return productService.getActiveProductResponseById(id)
                 .orElseThrow(() ->
                         new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found."));
-        return ProductResponse.from(product);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ProductResponse addProduct(@Valid @RequestBody Product product) {
-        return ProductResponse.from(productService.saveProduct(product));
+        Product savedProduct = productService.saveProduct(product);
+        return productService.getProductResponseById(savedProduct.getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR));
     }
 
     @PutMapping("/{id}")
@@ -50,7 +49,7 @@ public class ProductController {
 
         Product existingProduct = productService.getProductById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("Product not found"));
+                        new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found."));
 
         existingProduct.setName(product.getName());
         existingProduct.setDescription(product.getDescription());
@@ -59,7 +58,9 @@ public class ProductController {
         existingProduct.setActive(product.isActive());
 
         try {
-            return ProductResponse.from(productService.saveProduct(existingProduct));
+            Product savedProduct = productService.saveProduct(existingProduct);
+            return productService.getProductResponseById(savedProduct.getId())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR));
         } catch (ObjectOptimisticLockingFailureException ex) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT, "The product changed in another session. Reload it and retry.", ex);
