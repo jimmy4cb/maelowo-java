@@ -2,13 +2,16 @@ package com.maelowo.maelowo.controller;
 
 import com.maelowo.maelowo.dto.CartView;
 import com.maelowo.maelowo.dto.CheckoutForm;
+import com.maelowo.maelowo.entity.CustomerAccount;
 import com.maelowo.maelowo.entity.CustomerOrder;
 import com.maelowo.maelowo.service.CartService;
 import com.maelowo.maelowo.service.CheckoutService;
+import com.maelowo.maelowo.service.CustomerAccountService;
 import com.maelowo.maelowo.service.InventoryService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -25,10 +28,15 @@ public class CartController {
 
     private final CartService cartService;
     private final CheckoutService checkoutService;
+    private final CustomerAccountService accountService;
 
-    public CartController(CartService cartService, CheckoutService checkoutService) {
+    public CartController(
+            CartService cartService,
+            CheckoutService checkoutService,
+            CustomerAccountService accountService) {
         this.cartService = cartService;
         this.checkoutService = checkoutService;
+        this.accountService = accountService;
     }
 
     @GetMapping("/cart")
@@ -81,7 +89,10 @@ public class CartController {
     }
 
     @GetMapping("/checkout")
-    public String checkout(Model model, RedirectAttributes redirectAttributes) {
+    public String checkout(
+            Model model,
+            RedirectAttributes redirectAttributes,
+            Authentication authentication) {
         CartView cartView = cartService.getCartView();
         if (cartView.lines().isEmpty()) {
             redirectAttributes.addFlashAttribute("errorMessage", "Add an available product before checkout.");
@@ -93,7 +104,8 @@ public class CartController {
         }
         model.addAttribute("cartView", cartView);
         model.addAttribute("cartItemCount", cartService.getItemCount());
-        model.addAttribute("checkoutForm", new CheckoutForm());
+        model.addAttribute("isCustomerAccount", isCustomer(authentication));
+        model.addAttribute("checkoutForm", checkoutForm(authentication));
         return "checkout";
     }
 
@@ -102,13 +114,16 @@ public class CartController {
             @Valid @ModelAttribute("checkoutForm") CheckoutForm form,
             BindingResult bindingResult,
             Model model,
-            RedirectAttributes redirectAttributes) {
+            RedirectAttributes redirectAttributes,
+            Authentication authentication) {
+        boolean customerAccount = isCustomer(authentication);
         CartView cartView = cartService.getCartView();
         if (cartView.lines().isEmpty()) {
             redirectAttributes.addFlashAttribute("errorMessage", "Add an available product before checkout.");
             return "redirect:/cart";
         }
         model.addAttribute("cartItemCount", cartService.getItemCount());
+        model.addAttribute("isCustomerAccount", customerAccount);
         if (bindingResult.hasErrors()) {
             model.addAttribute("cartView", cartView);
             return "checkout";
@@ -116,7 +131,10 @@ public class CartController {
 
         try {
             CustomerOrder order = cartService.executeLocked(() -> {
-                CustomerOrder createdOrder = checkoutService.placeOrder(form, cartService.getItemsSnapshot());
+                CustomerOrder createdOrder = checkoutService.placeOrder(
+                        form,
+                        cartService.getItemsSnapshot(),
+                        customerAccount ? authentication.getName() : null);
                 cartService.clear();
                 return createdOrder;
             });
@@ -124,7 +142,8 @@ public class CartController {
         } catch (CheckoutService.EmptyCartException
                  | CheckoutService.InvalidCheckoutException
                  | CheckoutService.ProductUnavailableException
-                 | CheckoutService.StockConflictException ex) {
+                 | CheckoutService.StockConflictException
+                 | CheckoutService.AccountUnavailableException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
         } catch (InventoryService.InsufficientStockException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
@@ -141,5 +160,23 @@ public class CartController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Order not found."));
         model.addAttribute("order", order);
         return "checkout/confirmation";
+    }
+
+    private CheckoutForm checkoutForm(Authentication authentication) {
+        CheckoutForm form = new CheckoutForm();
+        if (isCustomer(authentication)) {
+            CustomerAccount account = accountService.findByEmail(authentication.getName())
+                    .orElseThrow(() -> new ResponseStatusException(
+                            HttpStatus.NOT_FOUND, "Customer account not found."));
+            form.setFullName(account.getFullName());
+            form.setPhone(account.getPhone());
+            form.setEmail(account.getEmail());
+        }
+        return form;
+    }
+
+    private boolean isCustomer(Authentication authentication) {
+        return authentication != null && authentication.getAuthorities().stream()
+                .anyMatch(authority -> authority.getAuthority().equals("ROLE_CUSTOMER"));
     }
 }

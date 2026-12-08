@@ -40,6 +40,10 @@ public class CustomerOrder {
     @JoinColumn(name = "customer_id", nullable = false)
     private Customer customer;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "customer_account_id")
+    private CustomerAccount customerAccount;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private OrderStatus status = OrderStatus.PENDING;
@@ -90,6 +94,10 @@ public class CustomerOrder {
         return customer;
     }
 
+    public CustomerAccount getCustomerAccount() {
+        return customerAccount;
+    }
+
     public OrderStatus getStatus() {
         return status;
     }
@@ -120,6 +128,10 @@ public class CustomerOrder {
 
     public void setCustomer(Customer customer) {
         this.customer = customer;
+    }
+
+    public void setCustomerAccount(CustomerAccount customerAccount) {
+        this.customerAccount = customerAccount;
     }
 
     public void setStatus(OrderStatus status) {

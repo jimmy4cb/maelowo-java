@@ -2,6 +2,7 @@ package com.maelowo.maelowo.service;
 
 import com.maelowo.maelowo.dto.CheckoutForm;
 import com.maelowo.maelowo.entity.Customer;
+import com.maelowo.maelowo.entity.CustomerAccount;
 import com.maelowo.maelowo.entity.CustomerOrder;
 import com.maelowo.maelowo.entity.OrderItem;
 import com.maelowo.maelowo.entity.OrderStatus;
@@ -11,6 +12,7 @@ import com.maelowo.maelowo.entity.PaymentStatus;
 import com.maelowo.maelowo.entity.Product;
 import com.maelowo.maelowo.entity.StockChangeType;
 import com.maelowo.maelowo.repository.CustomerOrderRepository;
+import com.maelowo.maelowo.repository.CustomerAccountRepository;
 import com.maelowo.maelowo.repository.CustomerRepository;
 import com.maelowo.maelowo.repository.PaymentRepository;
 import com.maelowo.maelowo.repository.ProductRepository;
@@ -30,6 +32,7 @@ import java.util.UUID;
 public class CheckoutService {
 
     private final CustomerRepository customerRepository;
+    private final CustomerAccountRepository accountRepository;
     private final CustomerOrderRepository orderRepository;
     private final PaymentRepository paymentRepository;
     private final ProductRepository productRepository;
@@ -37,11 +40,13 @@ public class CheckoutService {
 
     public CheckoutService(
             CustomerRepository customerRepository,
+            CustomerAccountRepository accountRepository,
             CustomerOrderRepository orderRepository,
             PaymentRepository paymentRepository,
             ProductRepository productRepository,
             InventoryService inventoryService) {
         this.customerRepository = customerRepository;
+        this.accountRepository = accountRepository;
         this.orderRepository = orderRepository;
         this.paymentRepository = paymentRepository;
         this.productRepository = productRepository;
@@ -49,7 +54,7 @@ public class CheckoutService {
     }
 
     @Transactional
-    public CustomerOrder placeOrder(CheckoutForm form, Map<Long, Integer> cartItems) {
+    public CustomerOrder placeOrder(CheckoutForm form, Map<Long, Integer> cartItems, String accountEmail) {
         if (cartItems == null || cartItems.isEmpty()) {
             throw new EmptyCartException();
         }
@@ -76,15 +81,22 @@ public class CheckoutService {
             throw new InvalidCheckoutException("The order total exceeds the supported amount. Contact MaeLowo Foods.");
         }
 
+        CustomerAccount account = StringUtils.hasText(accountEmail)
+                ? accountRepository.findByEmailIgnoreCase(accountEmail.trim())
+                        .orElseThrow(AccountUnavailableException::new)
+                : null;
         Customer customer = new Customer();
-        customer.setFullName(form.getFullName().trim());
-        customer.setPhone(form.getPhone().trim());
-        customer.setEmail(StringUtils.hasText(form.getEmail()) ? form.getEmail().trim() : null);
+        customer.setFullName(account == null ? form.getFullName().trim() : account.getFullName());
+        customer.setPhone(account == null ? form.getPhone().trim() : account.getPhone());
+        customer.setEmail(account == null
+                ? StringUtils.hasText(form.getEmail()) ? form.getEmail().trim() : null
+                : account.getEmail());
         customer = customerRepository.saveAndFlush(customer);
 
         CustomerOrder order = new CustomerOrder();
         order.setReference(newOrderReference());
         order.setCustomer(customer);
+        order.setCustomerAccount(account);
         order.setStatus(OrderStatus.PENDING);
         order.setTotalAmount(total);
 
@@ -160,6 +172,12 @@ public class CheckoutService {
 
         public StockConflictException(String productName, int availableStock, Throwable cause) {
             super(productName + " has only " + availableStock + " unit(s) available. Review your cart.", cause);
+        }
+
+        public static class AccountUnavailableException extends RuntimeException {
+            public AccountUnavailableException() {
+                super("Your customer account could not be verified. Please sign in again before placing your order.");
+            }
         }
     }
 }

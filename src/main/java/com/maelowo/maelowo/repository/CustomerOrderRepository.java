@@ -29,6 +29,9 @@ public interface CustomerOrderRepository extends JpaRepository<CustomerOrder, Lo
 
     List<CustomerOrder> findAllByCustomer_IdOrderByCreatedAtDesc(Long customerId);
 
+    @EntityGraph(attributePaths = "items")
+    List<CustomerOrder> findTop50ByCustomerAccount_IdOrderByCreatedAtDesc(Long accountId);
+
     long countByStatus(OrderStatus status);
 
     @Query("select coalesce(sum(o.totalAmount), 0) from CustomerOrder o where o.status = :status")

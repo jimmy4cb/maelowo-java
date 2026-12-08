@@ -10,10 +10,12 @@ import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.provisioning.InMemoryUserDetailsManager;
+import com.maelowo.maelowo.repository.CustomerAccountRepository;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.core.Authentication;
 import org.springframework.util.StringUtils;
 
 import java.nio.charset.StandardCharsets;
@@ -32,10 +34,13 @@ public class SecurityConfig {
                 .requestMatchers(
                     "/",
                     "/login",
+                    "/account/login",
+                    "/account/register",
                     "/style.css",
                     "/images/**",
                     "/uploads/products/**"
                 ).permitAll()
+                .requestMatchers("/account/**").hasRole("CUSTOMER")
                 .requestMatchers(HttpMethod.GET, "/shop", "/products/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/cart", "/checkout", "/checkout/confirmation/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/cart/items", "/cart/items/**", "/checkout").permitAll()
@@ -45,12 +50,25 @@ public class SecurityConfig {
             )
             .formLogin(form -> form
                 .loginPage("/login")
-                .defaultSuccessUrl("/admin", true)
-                .failureUrl("/login?error")
+                .successHandler((request, response, authentication) -> {
+                    String target = hasRole(authentication, "ADMIN") ? "/admin" : "/account";
+                    response.sendRedirect(request.getContextPath() + target);
+                })
+                .failureHandler((request, response, exception) -> {
+                    String target = "customer".equals(request.getParameter("loginType"))
+                            ? "/account/login?error"
+                            : "/login?error";
+                    response.sendRedirect(request.getContextPath() + target);
+                })
                 .permitAll()
             )
             .logout(logout -> logout
-                .logoutSuccessUrl("/login?logout")
+                .logoutSuccessHandler((request, response, authentication) -> {
+                    String target = hasRole(authentication, "CUSTOMER")
+                            ? "/account/login?logout"
+                            : "/login?logout";
+                    response.sendRedirect(request.getContextPath() + target);
+                })
                 .invalidateHttpSession(true)
                 .clearAuthentication(true)
                 .deleteCookies("JSESSIONID")
@@ -69,24 +87,44 @@ public class SecurityConfig {
     }
 
     @Bean
-    public UserDetailsService adminUserDetailsService(
+    public UserDetailsService applicationUserDetailsService(
             @Value("${maelowo.admin.username:}") String configuredUsername,
             @Value("${maelowo.admin.password:}") String configuredPassword,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder,
+            CustomerAccountRepository accountRepository) {
+        org.springframework.security.core.userdetails.UserDetails administrator = null;
         if (!StringUtils.hasText(configuredUsername) || !StringUtils.hasText(configuredPassword)) {
             log.warn("Admin login is disabled until MAELOWO_ADMIN_USERNAME and MAELOWO_ADMIN_PASSWORD are configured.");
-            return new InMemoryUserDetailsManager();
-        }
-        if (configuredPassword.length() < 12) {
-            throw new IllegalStateException("MAELOWO_ADMIN_PASSWORD must contain at least 12 characters.");
-        }
-        if (configuredPassword.getBytes(StandardCharsets.UTF_8).length > 72) {
-            throw new IllegalStateException("MAELOWO_ADMIN_PASSWORD must not exceed 72 UTF-8 bytes.");
+        } else {
+            if (configuredPassword.length() < 12) {
+                throw new IllegalStateException("MAELOWO_ADMIN_PASSWORD must contain at least 12 characters.");
+            }
+            if (configuredPassword.getBytes(StandardCharsets.UTF_8).length > 72) {
+                throw new IllegalStateException("MAELOWO_ADMIN_PASSWORD must not exceed 72 UTF-8 bytes.");
+            }
+            administrator = User.withUsername(configuredUsername.trim())
+                    .password(passwordEncoder.encode(configuredPassword))
+                    .roles("ADMIN")
+                    .build();
         }
 
-        return new InMemoryUserDetailsManager(User.withUsername(configuredUsername.trim())
-                .password(passwordEncoder.encode(configuredPassword))
-                .roles("ADMIN")
-                .build());
+        org.springframework.security.core.userdetails.UserDetails adminUser = administrator;
+        return username -> {
+            String normalizedUsername = username == null ? "" : username.trim();
+            if (adminUser != null && adminUser.getUsername().equals(normalizedUsername)) {
+                return adminUser;
+            }
+            return accountRepository.findByEmailIgnoreCase(normalizedUsername)
+                    .map(account -> User.withUsername(account.getEmail())
+                            .password(account.getPasswordHash())
+                            .roles("CUSTOMER")
+                            .build())
+                    .orElseThrow(() -> new UsernameNotFoundException("Invalid username or password."));
+        };
+    }
+
+    private static boolean hasRole(Authentication authentication, String role) {
+        return authentication != null && authentication.getAuthorities().stream()
+                .anyMatch(authority -> authority.getAuthority().equals("ROLE_" + role));
     }
 }
