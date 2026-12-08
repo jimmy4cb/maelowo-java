@@ -44,4 +44,9 @@ public class AdminController {
         model.addAttribute("totalRevenue", paymentService.getPaidRevenue());
         return "admin";
     }
+
+    @GetMapping("/admin/settings")
+    public String adminSettings() {
+        return "admin/settings";
+    }
 }

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#193d27">
+    <title>Admin Settings | MaeLowo Foods</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body class="admin-page">
+<div class="admin-shell">
+    <aside th:replace="~{fragments/admin :: sidebar('settings')}"></aside>
+    <main class="admin-main">
+        <header th:replace="~{fragments/admin :: topbar('Admin Settings', null, null)}"></header>
+        <div class="admin-content">
+            <div class="admin-page-heading">
+                <div>
+                    <p class="admin-eyebrow">PREFERENCES</p>
+                    <h1>Admin Settings</h1>
+                    <p class="admin-welcome-copy">Manage your MaeLowo Foods website settings.</p>
+                </div>
+            </div>
+
+            <section class="admin-dashboard-grid" aria-label="Store settings">
+                <article class="admin-panel" aria-labelledby="business-information-title">
+                    <div class="admin-panel-heading">
+                        <div>
+                            <p class="admin-eyebrow">BUSINESS INFORMATION</p>
+                            <h2 id="business-information-title">Business information</h2>
+                        </div>
+                    </div>
+                    <p class="admin-metric-foot">Business name</p>
+                    <p><strong>MaeLowo Foods</strong></p>
+                    <p class="admin-metric-foot">Phone</p>
+                    <p><strong>011 237 0008</strong></p>
+                    <p class="admin-metric-foot">Location</p>
+                    <p><strong>Kisumu, Kenya</strong></p>
+                </article>
+
+                <article class="admin-panel" aria-labelledby="website-settings-title">
+                    <div class="admin-panel-heading">
+                        <div>
+                            <p class="admin-eyebrow">STOREFRONT</p>
+                            <h2 id="website-settings-title">Website settings</h2>
+                        </div>
+                    </div>
+                    <p class="admin-metric-foot">Website information and preferences will be managed here.</p>
+                </article>
+
+                <article class="admin-panel" aria-labelledby="account-settings-title">
+                    <div class="admin-panel-heading">
+                        <div>
+                            <p class="admin-eyebrow">ACCESS</p>
+                            <h2 id="account-settings-title">Account settings</h2>
+                        </div>
+                    </div>
+                    <p class="admin-metric-foot">Administrator account settings will be managed here.</p>
+                </article>
+            </section>
+            <footer th:replace="~{fragments/admin :: footer}"></footer>
+        </div>
+    </main>
+</div>
+</body>
+</html>
