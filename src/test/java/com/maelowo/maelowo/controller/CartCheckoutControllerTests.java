@@ -1,6 +1,7 @@
 package com.maelowo.maelowo.controller;
 
 import com.maelowo.maelowo.entity.CustomerOrder;
+import com.maelowo.maelowo.entity.CustomerAccount;
 import com.maelowo.maelowo.entity.InventoryMovement;
 import com.maelowo.maelowo.entity.InventoryMovementType;
 import com.maelowo.maelowo.entity.OrderItem;
@@ -10,6 +11,7 @@ import com.maelowo.maelowo.entity.PaymentMethod;
 import com.maelowo.maelowo.entity.PaymentStatus;
 import com.maelowo.maelowo.entity.Product;
 import com.maelowo.maelowo.repository.CustomerOrderRepository;
+import com.maelowo.maelowo.repository.CustomerAccountRepository;
 import com.maelowo.maelowo.repository.InventoryMovementRepository;
 import com.maelowo.maelowo.repository.PaymentRepository;
 import com.maelowo.maelowo.repository.ProductRepository;
@@ -18,6 +20,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.mock.web.MockHttpSession;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -53,6 +56,12 @@ class CartCheckoutControllerTests {
 
     @Autowired
     private CustomerOrderRepository orderRepository;
+
+    @Autowired
+    private CustomerAccountRepository accountRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     @Autowired
     private PaymentRepository paymentRepository;
@@ -113,6 +122,50 @@ class CartCheckoutControllerTests {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/cart"));
         assertEquals(ordersBefore + 1, orderRepository.count());
+    }
+
+    @Test
+    @Transactional
+    void signedInCheckoutUsesAccountDetailsAndAddsOrderToThatAccountsHistory() throws Exception {
+        String email = "checkout-account-" + UUID.randomUUID() + "@example.com";
+        CustomerAccount account = new CustomerAccount();
+        account.setEmail(email);
+        account.setPasswordHash(passwordEncoder.encode("secure-test-password-123"));
+        account.setFullName("Account Profile Name");
+        account.setPhone("+254700000001");
+        accountRepository.saveAndFlush(account);
+
+        Product product = createProduct(4);
+        MockHttpSession session = addToCart(product, 1);
+        mockMvc.perform(get("/checkout")
+                        .session(session)
+                        .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors
+                                .user(email).roles("CUSTOMER")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Your account details are prefilled")));
+
+        MvcResult result = mockMvc.perform(post("/checkout")
+                        .session(session)
+                        .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors
+                                .user(email).roles("CUSTOMER"))
+                        .with(csrf())
+                        .param("fullName", "Tampered Name")
+                        .param("phone", "+254700000099")
+                        .param("email", "tampered@example.com"))
+                .andExpect(status().is3xxRedirection())
+                .andReturn();
+        String reference = result.getResponse().getRedirectedUrl()
+                .substring(result.getResponse().getRedirectedUrl().lastIndexOf('/') + 1);
+        CustomerOrder order = orderRepository.findByReferenceIgnoreCase(reference).orElseThrow();
+
+        assertEquals(account.getId(), order.getCustomerAccount().getId());
+        assertEquals("Account Profile Name", order.getCustomer().getFullName());
+        assertEquals(email, order.getCustomer().getEmail());
+        mockMvc.perform(get("/account").with(
+                        org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors
+                                .user(email).roles("CUSTOMER")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString(reference)));
     }
 
     @Test

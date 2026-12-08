@@ -173,11 +173,11 @@ public class CheckoutService {
         public StockConflictException(String productName, int availableStock, Throwable cause) {
             super(productName + " has only " + availableStock + " unit(s) available. Review your cart.", cause);
         }
+    }
 
-        public static class AccountUnavailableException extends RuntimeException {
-            public AccountUnavailableException() {
-                super("Your customer account could not be verified. Please sign in again before placing your order.");
-            }
+    public static class AccountUnavailableException extends RuntimeException {
+        public AccountUnavailableException() {
+            super("Your customer account could not be verified. Please sign in again before placing your order.");
         }
     }
 }

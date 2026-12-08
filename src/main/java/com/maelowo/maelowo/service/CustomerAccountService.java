@@ -13,9 +13,12 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.nio.charset.StandardCharsets;
+import java.util.Map;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 public class CustomerAccountService {
@@ -75,7 +78,15 @@ public class CustomerAccountService {
 
     @Transactional(readOnly = true)
     public List<CustomerOrder> getRecentOrders(Long accountId) {
-        return orderRepository.findTop50ByCustomerAccount_IdOrderByCreatedAtDesc(accountId);
+        List<CustomerOrder> recentOrders =
+                orderRepository.findTop50ByCustomerAccount_IdOrderByCreatedAtDesc(accountId);
+        if (recentOrders.isEmpty()) {
+            return recentOrders;
+        }
+        List<Long> orderIds = recentOrders.stream().map(CustomerOrder::getId).toList();
+        Map<Long, CustomerOrder> ordersWithItems = orderRepository.findAllByIdIn(orderIds).stream()
+                .collect(Collectors.toMap(CustomerOrder::getId, Function.identity()));
+        return recentOrders.stream().map(order -> ordersWithItems.get(order.getId())).toList();
     }
 
     private String normalizeEmail(String email) {

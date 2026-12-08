@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#245b36">
+    <meta name="description" content="Create a MaeLowo Foods customer account.">
+    <title>Create account | MaeLowo Foods</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" th:href="@{/}" aria-label="MaeLowo Foods home">
+        <img th:src="@{/images/MAELOWO%20logo.png}" alt="MaeLowo Foods">
+    </a>
+    <nav class="site-nav" aria-label="Main navigation">
+        <a class="nav-link" th:href="@{/}">Home</a>
+        <a class="nav-link" th:href="@{/shop}">Shop</a>
+        <a class="nav-link" th:href="@{/#contact}">Contact</a>
+        <a class="nav-link" th:href="@{/account/login}" aria-current="page">My Account</a>
+    </nav>
+    <div class="site-header-actions">
+        <a class="header-cart-link" th:href="@{/cart}">Cart <span th:text="${cartItemCount}">0</span></a>
+    </div>
+</header>
+
+<main class="store-page-wrap account-page-wrap">
+    <section class="account-auth-card account-register-card" aria-labelledby="account-register-title">
+        <p class="eyebrow">Customer account</p>
+        <h1 id="account-register-title" class="section-title">Create your account</h1>
+        <p class="section-intro">Save your details and keep track of orders placed while signed in.</p>
+
+        <form class="checkout-form account-auth-form" method="post"
+              th:action="@{/account/register}" th:object="${registrationForm}">
+            <div class="checkout-field">
+                <label for="register-name">Full name</label>
+                <input id="register-name" type="text" th:field="*{fullName}" autocomplete="name" maxlength="150" required>
+                <p class="form-field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></p>
+            </div>
+            <div class="checkout-field">
+                <label for="register-email">Email address</label>
+                <input id="register-email" type="email" th:field="*{email}" autocomplete="email" maxlength="254" required>
+                <p class="form-field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+            </div>
+            <div class="checkout-field">
+                <label for="register-phone">Phone number</label>
+                <input id="register-phone" type="tel" th:field="*{phone}" autocomplete="tel" maxlength="32" required>
+                <p class="form-field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></p>
+            </div>
+            <div class="checkout-field">
+                <label for="register-password">Password</label>
+                <input id="register-password" type="password" name="password" autocomplete="new-password" minlength="12" maxlength="72" required>
+                <p class="form-field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></p>
+                <small class="account-field-hint">Use at least 12 characters. Passwords are stored as one-way BCrypt hashes.</small>
+            </div>
+            <div class="checkout-field">
+                <label for="register-confirm-password">Confirm password</label>
+                <input id="register-confirm-password" type="password" name="confirmPassword" autocomplete="new-password" required>
+                <p class="form-field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></p>
+            </div>
+            <button class="button button-primary checkout-submit" type="submit">Create account</button>
+        </form>
+
+        <p class="account-auth-switch">Already have an account? <a th:href="@{/account/login}">Sign in</a></p>
+        <p class="account-auth-note">Use an email address you control. Email verification and password recovery are not configured yet.</p>
+    </section>
+</main>
+
+<footer class="site-footer">
+    <a class="footer-brand" th:href="@{/}">
+        <img th:src="@{/images/MAELOWO%20logo.png}" alt="MaeLowo Foods">
+    </a>
+    <p>&copy; 2026 MaeLowo Foods. All rights reserved.</p>
+    <p>From Soil to Your Table.</p>
+</footer>
+</body>
+</html>

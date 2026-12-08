@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#245b36">
+    <meta name="description" content="View your MaeLowo Foods customer profile and order history.">
+    <title>My Account | MaeLowo Foods</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" th:href="@{/}" aria-label="MaeLowo Foods home">
+        <img th:src="@{/images/MAELOWO%20logo.png}" alt="MaeLowo Foods">
+    </a>
+    <nav class="site-nav" aria-label="Main navigation">
+        <a class="nav-link" th:href="@{/}">Home</a>
+        <a class="nav-link" th:href="@{/shop}">Shop</a>
+        <a class="nav-link" th:href="@{/#contact}">Contact</a>
+        <a class="nav-link" th:href="@{/account}" aria-current="page">My Account</a>
+    </nav>
+    <div class="site-header-actions">
+        <a class="header-cart-link" th:href="@{/cart}">Cart <span th:text="${cartItemCount}">0</span></a>
+        <form class="account-logout-form" method="post" th:action="@{/logout}">
+            <button class="header-account-logout" type="submit">Sign out</button>
+        </form>
+    </div>
+</header>
+
+<main class="store-page-wrap account-dashboard">
+    <section class="account-welcome">
+        <div>
+            <p class="eyebrow">Customer account</p>
+            <h1 class="section-title">Hello, <span th:text="${account.fullName}">Customer</span></h1>
+            <p class="section-intro">Your profile and recent orders placed while signed in.</p>
+        </div>
+        <a class="button button-primary" th:href="@{/shop}">Explore the shop <span aria-hidden="true">&rarr;</span></a>
+    </section>
+
+    <section class="account-profile-card" aria-labelledby="account-profile-title">
+        <h2 id="account-profile-title">Account details</h2>
+        <dl class="account-profile-details">
+            <div><dt>Email</dt><dd th:text="${account.email}">customer@example.com</dd></div>
+            <div><dt>Phone</dt><dd th:text="${account.phone}">Phone number</dd></div>
+            <div><dt>Member since</dt><dd th:text="${#temporals.format(account.registeredAt, 'd MMM yyyy')}">Date</dd></div>
+        </dl>
+    </section>
+
+    <section class="account-orders-section" aria-labelledby="account-orders-title">
+        <div class="account-section-heading">
+            <div>
+                <p class="eyebrow">Your purchases</p>
+                <h2 id="account-orders-title" class="section-title">Recent orders</h2>
+            </div>
+            <span class="account-order-count" th:text="${orders.size()} + ' shown'">0 shown</span>
+        </div>
+
+        <div class="account-order-list" th:if="${!#lists.isEmpty(orders)}">
+            <article class="account-order-card" th:each="order : ${orders}">
+                <div class="account-order-heading">
+                    <div>
+                        <p class="eyebrow">Order reference</p>
+                        <h3 th:text="${order.reference}">MLW-REFERENCE</h3>
+                    </div>
+                    <span class="account-order-status" th:text="${order.status.label}">Pending</span>
+                </div>
+                <p class="account-order-date" th:text="${#temporals.format(order.createdAt, 'd MMM yyyy, h:mm a')}">Order date</p>
+                <ul class="account-order-items">
+                    <li th:each="item : ${order.items}">
+                        <span><span th:text="${item.quantity}">1</span> × <span th:text="${item.productName}">Product</span></span>
+                        <strong>KSh <span th:text="${#numbers.formatDecimal(item.lineTotal, 1, 'COMMA', 2, 'POINT')}">0.00</span></strong>
+                    </li>
+                </ul>
+                <p class="account-order-total">
+                    <span>Order total</span>
+                    <strong>KSh <span th:text="${#numbers.formatDecimal(order.totalAmount, 1, 'COMMA', 2, 'POINT')}">0.00</span></strong>
+                </p>
+                <a class="account-order-confirmation" th:href="@{/checkout/confirmation/{reference}(reference=${order.reference})}">View order confirmation</a>
+            </article>
+        </div>
+        <div class="store-empty-state account-empty-orders" th:if="${#lists.isEmpty(orders)}">
+            <h3>No account orders yet</h3>
+            <p>Orders placed as a guest are kept separate. Orders placed while signed in will appear here.</p>
+            <a class="button button-primary" th:href="@{/shop}">Browse the shop</a>
+        </div>
+        <p class="account-history-limit" th:if="${orders.size() == 50}">Showing your 50 most recent orders.</p>
+    </section>
+</main>
+
+<footer class="site-footer">
+    <a class="footer-brand" th:href="@{/}">
+        <img th:src="@{/images/MAELOWO%20logo.png}" alt="MaeLowo Foods">
+    </a>
+    <p>&copy; 2026 MaeLowo Foods. All rights reserved.</p>
+    <p>From Soil to Your Table.</p>
+</footer>
+</body>
+</html>

@@ -18,6 +18,7 @@
         <a class="nav-link" th:href="@{/#about}">Our story</a>
         <a class="nav-link" th:href="@{/shop}">Shop</a>
         <a class="nav-link" th:href="@{/#contact}">Contact</a>
+        <a class="nav-link" th:href="@{/account/login}">My Account</a>
     </nav>
     <div class="site-header-actions">
         <a class="header-cart-link" th:href="@{/cart}">Cart <span th:text="${cartItemCount}">0</span></a>
@@ -30,6 +31,9 @@
         <p class="eyebrow">Guest checkout</p>
         <h1 class="section-title">Your pickup order</h1>
         <p class="section-intro">Enter contact details so MaeLowo Foods can coordinate your order.</p>
+        <p class="store-message is-success" th:if="${isCustomerAccount}">
+            Your account details are prefilled. This order will be linked to your signed-in account.
+        </p>
     </div>
 
     <p class="store-message is-error" role="alert" th:if="${errorMessage}" th:text="${errorMessage}"></p>
@@ -39,17 +43,20 @@
             <h2>Contact information</h2>
             <div class="checkout-field">
                 <label for="checkout-name">Full name <span aria-hidden="true">*</span></label>
-                <input id="checkout-name" type="text" th:field="*{fullName}" maxlength="150" autocomplete="name" required>
+                <input id="checkout-name" type="text" th:field="*{fullName}" maxlength="150" autocomplete="name" required
+                       th:readonly="${isCustomerAccount}">
                 <p class="form-field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}">Enter your name.</p>
             </div>
             <div class="checkout-field">
                 <label for="checkout-phone">Phone number <span aria-hidden="true">*</span></label>
-                <input id="checkout-phone" type="tel" th:field="*{phone}" maxlength="32" autocomplete="tel" required>
+                <input id="checkout-phone" type="tel" th:field="*{phone}" maxlength="32" autocomplete="tel" required
+                       th:readonly="${isCustomerAccount}">
                 <p class="form-field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}">Enter a phone number.</p>
             </div>
             <div class="checkout-field">
                 <label for="checkout-email">Email address <span class="optional-label">(optional)</span></label>
-                <input id="checkout-email" type="email" th:field="*{email}" maxlength="254" autocomplete="email">
+                <input id="checkout-email" type="email" th:field="*{email}" maxlength="254" autocomplete="email"
+                       th:readonly="${isCustomerAccount}">
                 <p class="form-field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Enter a valid email address.</p>
             </div>
 
