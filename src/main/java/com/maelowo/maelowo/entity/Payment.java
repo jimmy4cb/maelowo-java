@@ -13,6 +13,9 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -29,20 +32,26 @@ public class Payment {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "order_id", nullable = false)
+    @NotNull
     private CustomerOrder order;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 24)
+    @NotNull
     private PaymentMethod method;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
+    @NotNull
     private PaymentStatus status = PaymentStatus.PENDING;
 
     @Column(nullable = false, precision = 12, scale = 2)
+    @NotNull
+    @DecimalMin("0.01")
     private BigDecimal amount;
 
     @Column(unique = true, length = 100)
+    @Size(max = 100)
     private String transactionReference;
 
     @Column(nullable = false, updatable = false)
