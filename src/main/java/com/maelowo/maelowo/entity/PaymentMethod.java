@@ -5,6 +5,7 @@ public enum PaymentMethod {
     CASH("Cash"),
     CARD("Card"),
     BANK_TRANSFER("Bank transfer"),
+    MANUAL("Manual arrangement"),
     OTHER("Other");
 
     private final String label;

@@ -20,7 +20,10 @@
         <a class="nav-link" th:href="@{/shop}">Shop</a>
         <a class="nav-link" href="#contact">Contact</a>
     </nav>
-    <a class="header-shop-link" th:href="@{/shop}">Shop now <span aria-hidden="true">&rarr;</span></a>
+    <div class="site-header-actions">
+        <a class="header-cart-link" th:href="@{/cart}">Cart <span th:text="${cartItemCount}">0</span></a>
+        <a class="header-shop-link" th:href="@{/shop}">Shop now <span aria-hidden="true">&rarr;</span></a>
+    </div>
 </header>
 
 <main>

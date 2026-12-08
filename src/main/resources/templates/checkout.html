@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#245b36">
+    <meta name="description" content="Place a MaeLowo Foods pickup order. Payment is arranged manually and is not collected online.">
+    <title>Checkout | MaeLowo Foods</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" th:href="@{/}" aria-label="MaeLowo Foods home">
+        <img th:src="@{/images/MAELOWO%20logo.png}" alt="MaeLowo Foods">
+    </a>
+    <nav class="site-nav" aria-label="Main navigation">
+        <a class="nav-link" th:href="@{/}">Home</a>
+        <a class="nav-link" th:href="@{/#about}">Our story</a>
+        <a class="nav-link" th:href="@{/shop}">Shop</a>
+        <a class="nav-link" th:href="@{/#contact}">Contact</a>
+    </nav>
+    <div class="site-header-actions">
+        <a class="header-cart-link" th:href="@{/cart}">Cart <span th:text="${cartItemCount}">0</span></a>
+        <a class="header-shop-link" th:href="@{/shop}">Shop now <span aria-hidden="true">&rarr;</span></a>
+    </div>
+</header>
+
+<main class="store-page-wrap">
+    <div class="store-page-heading">
+        <p class="eyebrow">Guest checkout</p>
+        <h1 class="section-title">Your pickup order</h1>
+        <p class="section-intro">Enter contact details so MaeLowo Foods can coordinate your order.</p>
+    </div>
+
+    <p class="store-message is-error" role="alert" th:if="${errorMessage}" th:text="${errorMessage}"></p>
+
+    <div class="checkout-layout">
+        <form class="checkout-form" method="post" th:action="@{/checkout}" th:object="${checkoutForm}">
+            <h2>Contact information</h2>
+            <div class="checkout-field">
+                <label for="checkout-name">Full name <span aria-hidden="true">*</span></label>
+                <input id="checkout-name" type="text" th:field="*{fullName}" maxlength="150" autocomplete="name" required>
+                <p class="form-field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}">Enter your name.</p>
+            </div>
+            <div class="checkout-field">
+                <label for="checkout-phone">Phone number <span aria-hidden="true">*</span></label>
+                <input id="checkout-phone" type="tel" th:field="*{phone}" maxlength="32" autocomplete="tel" required>
+                <p class="form-field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}">Enter a phone number.</p>
+            </div>
+            <div class="checkout-field">
+                <label for="checkout-email">Email address <span class="optional-label">(optional)</span></label>
+                <input id="checkout-email" type="email" th:field="*{email}" maxlength="254" autocomplete="email">
+                <p class="form-field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Enter a valid email address.</p>
+            </div>
+
+            <section class="checkout-fulfillment">
+                <h2>Pickup</h2>
+                <p>Tom Mboya Estate, Kisumu</p>
+                <p>MaeLowo Foods will contact you to coordinate pickup.</p>
+            </section>
+
+            <section class="checkout-payment-note">
+                <h2>Payment</h2>
+                <p>Your order will be submitted as pending. Payment is arranged manually after submission; this checkout does not collect money or initiate M-Pesa.</p>
+            </section>
+
+            <button class="button button-primary checkout-submit" type="submit">
+                Submit order · KSh <span th:text="${#numbers.formatDecimal(cartView.total, 1, 'COMMA', 2, 'POINT')}">0.00</span>
+            </button>
+            <a class="cart-continue-link" th:href="@{/cart}">Back to cart</a>
+        </form>
+
+        <aside class="cart-summary checkout-summary" aria-labelledby="checkout-summary-title">
+            <h2 id="checkout-summary-title">Order summary</h2>
+            <div class="checkout-summary-lines">
+                <div th:each="line : ${cartView.lines}">
+                    <span><span th:text="${line.quantity}">1</span> × <span th:text="${line.productName}">Product</span></span>
+                    <strong>KSh <span th:text="${#numbers.formatDecimal(line.lineTotal, 1, 'COMMA', 2, 'POINT')}">0.00</span></strong>
+                </div>
+            </div>
+            <p class="cart-total"><span>Total</span><strong>KSh <span th:text="${#numbers.formatDecimal(cartView.total, 1, 'COMMA', 2, 'POINT')}">0.00</span></strong></p>
+            <p class="cart-summary-note">Prices and stock are verified again before the order is saved.</p>
+        </aside>
+    </div>
+</main>
+
+<footer class="site-footer">
+    <a class="footer-brand" th:href="@{/}">
+        <img th:src="@{/images/MAELOWO%20logo.png}" alt="MaeLowo Foods">
+    </a>
+    <p>&copy; 2026 MaeLowo Foods. All rights reserved.</p>
+    <p>From Soil to Your Table.</p>
+</footer>
+</body>
+</html>

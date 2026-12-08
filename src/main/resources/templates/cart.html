@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#245b36">
+    <meta name="description" content="Review your MaeLowo Foods cart before guest checkout.">
+    <title>Your Cart | MaeLowo Foods</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" th:href="@{/}" aria-label="MaeLowo Foods home">
+        <img th:src="@{/images/MAELOWO%20logo.png}" alt="MaeLowo Foods">
+    </a>
+    <nav class="site-nav" aria-label="Main navigation">
+        <a class="nav-link" th:href="@{/}">Home</a>
+        <a class="nav-link" th:href="@{/#about}">Our story</a>
+        <a class="nav-link" th:href="@{/shop}">Shop</a>
+        <a class="nav-link" th:href="@{/#contact}">Contact</a>
+    </nav>
+    <div class="site-header-actions">
+        <a class="header-cart-link is-current" th:href="@{/cart}">Cart <span th:text="${cartItemCount}">0</span></a>
+        <a class="header-shop-link" th:href="@{/shop}">Shop now <span aria-hidden="true">&rarr;</span></a>
+    </div>
+</header>
+
+<main class="store-page-wrap">
+    <div class="store-page-heading">
+        <p class="eyebrow">Your selection</p>
+        <h1 class="section-title">Shopping cart</h1>
+        <p class="section-intro">Prices and stock are checked again when you submit your order.</p>
+    </div>
+
+    <p class="store-message is-success" role="status" th:if="${successMessage}" th:text="${successMessage}"></p>
+    <p class="store-message is-warning" role="status" th:if="${warningMessage}" th:text="${warningMessage}"></p>
+    <p class="store-message is-error" role="alert" th:if="${errorMessage}" th:text="${errorMessage}"></p>
+
+    <div class="cart-layout" th:if="${!#lists.isEmpty(cartView.lines)}">
+        <section class="cart-lines" aria-label="Items in your cart">
+            <article class="cart-line" th:each="line : ${cartView.lines}">
+                <a class="cart-line-image" th:href="@{/products/{id}(id=${line.productId})}">
+                    <img th:if="${line.imageUrl != null and !#strings.isEmpty(line.imageUrl)}"
+                         th:src="@{${line.imageUrl}}" th:alt="${line.productName}" loading="lazy">
+                    <span th:unless="${line.imageUrl != null and !#strings.isEmpty(line.imageUrl)}"
+                          aria-hidden="true">Image unavailable</span>
+                </a>
+                <div class="cart-line-info">
+                    <h2><a th:href="@{/products/{id}(id=${line.productId})}" th:text="${line.productName}">Product name</a></h2>
+                    <p class="cart-line-sku" th:text="${line.productSku != null ? 'SKU: ' + line.productSku : 'SKU not recorded'}">SKU</p>
+                    <p class="cart-stock-note"
+                       th:if="${line.availableStock < line.quantity}"
+                       th:text="${line.availableStock == 0 ? 'Currently out of stock. Remove this item or check back later.' : 'Only ' + line.availableStock + ' unit(s) are now available. Update the quantity to continue.'}">
+                        Stock changed. Update your cart.
+                    </p>
+                    <div class="cart-line-actions">
+                        <form class="cart-quantity-form" method="post"
+                              th:action="@{/cart/items/{id}(id=${line.productId})}">
+                            <label class="visually-hidden" th:for="|quantity-${line.productId}|">Quantity for <span th:text="${line.productName}">product</span></label>
+                            <input th:id="|quantity-${line.productId}|" type="number" name="quantity"
+                                   min="1" th:max="${line.availableStock}" th:value="${line.quantity}" required
+                                   th:disabled="${line.availableStock < 1}">
+                            <button type="submit" class="cart-text-button"
+                                    th:disabled="${line.availableStock < 1}">Update</button>
+                        </form>
+                        <form method="post" th:action="@{/cart/items/{id}/remove(id=${line.productId})}">
+                            <button type="submit" class="cart-text-button is-remove">Remove</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="cart-line-price">
+                    <span>KSh <span th:text="${#numbers.formatDecimal(line.unitPrice, 1, 'COMMA', 2, 'POINT')}">0.00</span> each</span>
+                    <strong>KSh <span th:text="${#numbers.formatDecimal(line.lineTotal, 1, 'COMMA', 2, 'POINT')}">0.00</span></strong>
+                </div>
+            </article>
+        </section>
+
+        <aside class="cart-summary" aria-labelledby="cart-summary-title">
+            <h2 id="cart-summary-title">Order summary</h2>
+            <p><span>Pickup</span><strong>Tom Mboya Estate, Kisumu</strong></p>
+            <p><span>Payment</span><strong>Arranged manually</strong></p>
+            <p class="cart-total"><span>Subtotal</span><strong>KSh <span th:text="${#numbers.formatDecimal(cartView.total, 1, 'COMMA', 2, 'POINT')}">0.00</span></strong></p>
+            <p class="cart-summary-note">No delivery fee is included. This checkout is for pickup only; payment is not collected online.</p>
+            <a class="button button-primary cart-checkout-button" th:href="@{/checkout}">Continue to checkout <span aria-hidden="true">&rarr;</span></a>
+            <a class="cart-continue-link" th:href="@{/shop}">Continue shopping</a>
+        </aside>
+    </div>
+
+    <section class="store-empty-state" th:if="${#lists.isEmpty(cartView.lines)}">
+        <h2>Your cart is empty</h2>
+        <p>Add available products from the catalogue to begin checkout.</p>
+        <a class="button button-primary" th:href="@{/shop}">Browse the shop <span aria-hidden="true">&rarr;</span></a>
+    </section>
+</main>
+
+<footer class="site-footer">
+    <a class="footer-brand" th:href="@{/}">
+        <img th:src="@{/images/MAELOWO%20logo.png}" alt="MaeLowo Foods">
+    </a>
+    <p>&copy; 2026 MaeLowo Foods. All rights reserved.</p>
+    <p>From Soil to Your Table.</p>
+</footer>
+</body>
+</html>

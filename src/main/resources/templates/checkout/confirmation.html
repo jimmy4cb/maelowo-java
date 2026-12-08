@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#245b36">
+    <meta name="description" content="Your MaeLowo Foods pickup order has been submitted.">
+    <title>Order received | MaeLowo Foods</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" th:href="@{/}" aria-label="MaeLowo Foods home">
+        <img th:src="@{/images/MAELOWO%20logo.png}" alt="MaeLowo Foods">
+    </a>
+    <nav class="site-nav" aria-label="Main navigation">
+        <a class="nav-link" th:href="@{/}">Home</a>
+        <a class="nav-link" th:href="@{/#about}">Our story</a>
+        <a class="nav-link" th:href="@{/shop}">Shop</a>
+        <a class="nav-link" th:href="@{/#contact}">Contact</a>
+    </nav>
+    <div class="site-header-actions">
+        <a class="header-cart-link" th:href="@{/cart}">Cart <span th:text="${cartItemCount}">0</span></a>
+        <a class="header-shop-link" th:href="@{/shop}">Shop now <span aria-hidden="true">&rarr;</span></a>
+    </div>
+</header>
+
+<main class="store-page-wrap">
+    <section class="order-confirmation" aria-labelledby="confirmation-title">
+        <span class="confirmation-check" aria-hidden="true">&#10003;</span>
+        <p class="eyebrow">Order received</p>
+        <h1 id="confirmation-title" class="section-title">Thank you for your order.</h1>
+        <p>Your pickup order has been saved as <strong th:text="${order.status.label}">Pending</strong>.</p>
+        <dl class="confirmation-details">
+            <div><dt>Order reference</dt><dd th:text="${order.reference}">MLW-reference</dd></div>
+            <div><dt>Order total</dt><dd>KSh <span th:text="${#numbers.formatDecimal(order.totalAmount, 1, 'COMMA', 2, 'POINT')}">0.00</span></dd></div>
+            <div><dt>Pickup point</dt><dd>Tom Mboya Estate, Kisumu</dd></div>
+            <div><dt>Payment</dt><dd>To be arranged manually; no payment was collected online.</dd></div>
+        </dl>
+        <p class="confirmation-contact">MaeLowo Foods will use the contact details you provided to coordinate pickup and payment.</p>
+        <a class="button button-primary" th:href="@{/shop}">Continue shopping <span aria-hidden="true">&rarr;</span></a>
+    </section>
+</main>
+
+<footer class="site-footer">
+    <a class="footer-brand" th:href="@{/}">
+        <img th:src="@{/images/MAELOWO%20logo.png}" alt="MaeLowo Foods">
+    </a>
+    <p>&copy; 2026 MaeLowo Foods. All rights reserved.</p>
+    <p>From Soil to Your Table.</p>
+</footer>
+</body>
+</html>

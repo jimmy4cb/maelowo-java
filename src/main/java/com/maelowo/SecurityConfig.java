@@ -37,6 +37,8 @@ public class SecurityConfig {
                     "/uploads/products/**"
                 ).permitAll()
                 .requestMatchers(HttpMethod.GET, "/shop", "/products/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/cart", "/checkout", "/checkout/confirmation/**").permitAll()
+                .requestMatchers(HttpMethod.POST, "/cart/items", "/cart/items/**", "/checkout").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/products", "/api/products/**").permitAll()
                 .requestMatchers("/admin/**", "/api/products", "/api/products/**").hasRole("ADMIN")
                 .anyRequest().authenticated()

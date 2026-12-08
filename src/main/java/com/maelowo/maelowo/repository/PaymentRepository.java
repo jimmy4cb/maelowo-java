@@ -17,6 +17,8 @@ import java.util.List;
 @Repository
 public interface PaymentRepository extends JpaRepository<Payment, Long> {
 
+    List<Payment> findAllByOrder_Id(Long orderId);
+
     @EntityGraph(attributePaths = {"order", "order.customer"})
     @Query("""
             select distinct p from Payment p

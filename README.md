@@ -33,13 +33,13 @@ Open `http://localhost:8080/admin`; the application redirects unauthenticated vi
 
 ## Order management
 
-The admin order pages are available at `/admin/orders`. They display order, customer, and item records when those records are created by a checkout workflow or another trusted integration. No sample orders are seeded. Updating an order status does not adjust stock; inventory integration will be added with the checkout/inventory workflow.
+The admin order pages are available at `/admin/orders`. Guest checkout creates real order, customer, item, and pending manual-payment records; no sample orders are seeded. Orders reserve stock at submission. Cancelling a pre-dispatch order returns linked product quantities to inventory and cancels pending payment records. Dispatched or delivered orders cannot be cancelled, and paid orders require a recorded refund before cancellation.
 
 Customer records and order history are available under `/admin/customers`. Customer profiles are read-only and are populated from genuine checkout or trusted integration data; the dashboard customer count and recent activity use those records.
 
 Inventory is managed at `/admin/inventory`. Stock-in, stock-out, and counted-quantity adjustments are recorded with an audit reason and administrator. Stock-outs cannot make inventory negative. The low-stock threshold defaults to 5 units and can be changed with `MAELOWO_LOW_STOCK_THRESHOLD`. Nonzero opening stock is recorded as an inventory movement, and later product edits cannot bypass the inventory ledger.
 
-Payment records are displayed at `/admin/payments` when supplied by a trusted order/payment integration. The data model includes M-Pesa as a future payment method, but no live payment requests or credentials are configured. Dashboard revenue totals Paid records only; Pending, Failed, and Refunded amounts are excluded.
+Payment records are displayed at `/admin/payments`. Guest checkout records a Pending manual-arrangement payment; payment confirmation remains read-only and must come from a trusted integration. The data model includes M-Pesa as a future payment method, but no live payment requests or credentials are configured. Dashboard revenue totals Paid records only; Pending, Failed, Refunded, and Cancelled amounts are excluded.
 
 Reports are available at `/admin/reports`. Daily, weekly, monthly, and total revenue use Paid payment records; weeks run Monday to Sunday. Product rankings use item snapshots from delivered orders. Inventory and order summaries reflect current persisted records, and empty reports do not generate sample data.
 
@@ -48,6 +48,10 @@ The public product API exposes active products only and returns a limited produc
 ## Public shop
 
 The public catalogue is available at `/shop`. It searches active products by name, SKU, description, or category and supports category, minimum/maximum price, and sort filters with pagination. Product details are available at `/products/{id}` for active products only. Catalogue prices, descriptions, categories, and stock status come from stored product records; missing product information is not filled with sample data.
+
+The public cart uses the browser session. Guest checkout requires a name and phone number, accepts an optional email, and currently supports pickup at Tom Mboya Estate, Kisumu only. It submits a Pending order, records a Pending manual-arrangement payment, and deducts stock in the same transaction. No payment is collected online and live M-Pesa is not enabled. Each guest order creates a customer record; guest orders are not automatically merged into an existing customer profile.
+
+Order item snapshots now include an optional product ID so stock can be restored on eligible cancellations. Before deploying with the production profile (`ddl-auto=validate`), apply a reviewed database migration adding nullable `product_id` to `customer_order_items`; production schema migrations are not run automatically.
 
 Run the test suite with:
 

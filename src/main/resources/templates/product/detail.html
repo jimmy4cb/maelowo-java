@@ -20,7 +20,10 @@
         <a class="nav-link" th:href="@{/shop}" aria-current="page">Shop</a>
         <a class="nav-link" th:href="@{/#contact}">Contact</a>
     </nav>
-    <a class="header-shop-link" th:href="@{/shop}">Shop now <span aria-hidden="true">&rarr;</span></a>
+    <div class="site-header-actions">
+        <a class="header-cart-link" th:href="@{/cart}">Cart <span th:text="${cartItemCount}">0</span></a>
+        <a class="header-shop-link" th:href="@{/shop}">Shop now <span aria-hidden="true">&rarr;</span></a>
+    </div>
 </header>
 
 <main class="section-wrap product-detail-page">
@@ -69,6 +72,17 @@
             </dl>
             <p class="product-information-note">
                 Ingredient, nutrition, allergen, and storage information is not listed until verified product details are available.
+            </p>
+            <form class="add-to-cart-form" method="post" th:if="${product.stockQuantity > 0}"
+                  th:action="@{/cart/items}">
+                <input type="hidden" name="productId" th:value="${product.id}">
+                <label for="product-quantity">Quantity</label>
+                <input id="product-quantity" type="number" name="quantity" value="1" min="1"
+                       th:max="${product.stockQuantity}" required>
+                <button class="button button-primary" type="submit">Add to cart</button>
+            </form>
+            <p class="product-information-note" th:unless="${product.stockQuantity > 0}">
+                This product is currently out of stock.
             </p>
             <a class="button button-primary" th:href="@{/#contact}">Contact MaeLowo Foods <span aria-hidden="true">&rarr;</span></a>
             <a class="product-back-link" th:href="@{/shop}">&larr; Back to shop</a>

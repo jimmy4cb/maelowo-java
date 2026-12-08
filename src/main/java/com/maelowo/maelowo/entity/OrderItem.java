@@ -30,6 +30,9 @@ public class OrderItem {
     @Column(length = 64)
     private String productSku;
 
+    @Column(name = "product_id")
+    private Long productId;
+
     @Column(nullable = false)
     private Integer quantity;
 
@@ -56,6 +59,10 @@ public class OrderItem {
         return productSku;
     }
 
+    public Long getProductId() {
+        return productId;
+    }
+
     public Integer getQuantity() {
         return quantity;
     }
@@ -78,6 +85,10 @@ public class OrderItem {
 
     public void setProductSku(String productSku) {
         this.productSku = productSku;
+    }
+
+    public void setProductId(Long productId) {
+        this.productId = productId;
     }
 
     public void setQuantity(Integer quantity) {

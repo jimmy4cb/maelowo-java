@@ -4,7 +4,8 @@ public enum PaymentStatus {
     PENDING("Pending"),
     PAID("Paid"),
     FAILED("Failed"),
-    REFUNDED("Refunded");
+    REFUNDED("Refunded"),
+    CANCELLED("Cancelled");
 
     private final String label;
 

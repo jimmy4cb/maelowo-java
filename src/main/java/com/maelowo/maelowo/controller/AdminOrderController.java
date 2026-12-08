@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.security.Principal;
+
 @Controller
 @RequestMapping("/admin/orders")
 public class AdminOrderController {
@@ -42,14 +44,26 @@ public class AdminOrderController {
     public String updateStatus(
             @PathVariable Long id,
             @RequestParam OrderStatus status,
+            Principal principal,
             RedirectAttributes redirectAttributes) {
         try {
-            orderService.updateStatus(id, status);
+            OrderService.StatusUpdateResult result = orderService.updateStatus(id, status, principal.getName());
+            if (result.productsNotRestored().isEmpty()) {
+                redirectAttributes.addFlashAttribute(
+                        "successMessage", "Order status updated. Related inventory and pending payments were handled.");
+            } else {
+                redirectAttributes.addFlashAttribute(
+                        "warningMessage",
+                        "Order status updated, but these products could not be restocked: "
+                                + String.join(", ", result.productsNotRestored()) + ".");
+            }
         } catch (OrderService.OrderNotFoundException ex) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Order not found.", ex);
+        } catch (OrderService.OrderTransitionException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+            return "redirect:/admin/orders/{id}";
         }
 
-        redirectAttributes.addFlashAttribute("successMessage", "Order status updated. Inventory was not changed.");
         return "redirect:/admin/orders/{id}";
     }
 
