@@ -1,21 +1,22 @@
 
 package com.maelowo.maelowo;
 
+import com.maelowo.maelowo.repository.CustomerAccountRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import com.maelowo.maelowo.repository.CustomerAccountRepository;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.core.Authentication;
 import org.springframework.util.StringUtils;
 
 import java.nio.charset.StandardCharsets;
@@ -99,7 +100,7 @@ public class SecurityConfig {
             @Value("${maelowo.admin.password:}") String configuredPassword,
             PasswordEncoder passwordEncoder,
             CustomerAccountRepository accountRepository) {
-        org.springframework.security.core.userdetails.UserDetails administrator = null;
+        UserDetails administrator = null;
         if (!StringUtils.hasText(configuredUsername) || !StringUtils.hasText(configuredPassword)) {
             log.warn("Admin login is disabled until MAELOWO_ADMIN_USERNAME and MAELOWO_ADMIN_PASSWORD are configured.");
         } else {
@@ -115,10 +116,10 @@ public class SecurityConfig {
                     .build();
         }
 
-        org.springframework.security.core.userdetails.UserDetails adminUser = administrator;
+        UserDetails adminUser = administrator;
         return username -> {
             String normalizedUsername = username == null ? "" : username.trim();
-            if (adminUser != null && adminUser.getUsername().equals(normalizedUsername)) {
+            if (adminUser != null && adminUser.getUsername().equalsIgnoreCase(normalizedUsername)) {
                 return adminUser;
             }
             return accountRepository.findByEmailIgnoreCase(normalizedUsername)

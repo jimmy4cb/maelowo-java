@@ -13,12 +13,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.mock.web.MockHttpSession;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.Locale;
 import java.util.UUID;
 
 import static org.hamcrest.Matchers.containsString;
@@ -54,7 +56,11 @@ class CustomerAccountControllerTests {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    @Autowired
+    private UserDetailsService userDetailsService;
+
     @Test
+    @Transactional
     void registrationStoresHashedPasswordAndSuccessfulLoginOpensAccount() throws Exception {
         String email = "Account-" + UUID.randomUUID() + "@example.com";
         String normalizedEmail = email.toLowerCase();
@@ -81,6 +87,26 @@ class CustomerAccountControllerTests {
         CustomerAccount account = accountRepository.findByEmailIgnoreCase(normalizedEmail).orElseThrow();
         assertNotEquals(password, account.getPasswordHash());
         assertTrue(passwordEncoder.matches(password, account.getPasswordHash()));
+
+        mockMvc.perform(post("/account/register")
+                        .with(csrf())
+                        .param("fullName", "Duplicate Account")
+                        .param("email", email.toUpperCase(Locale.ROOT))
+                        .param("phone", "+254711234567")
+                        .param("password", password)
+                        .param("confirmPassword", password))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("An account cannot be created with that email address.")));
+
+        mockMvc.perform(post("/account/register")
+                        .with(csrf())
+                        .param("fullName", "Password Mismatch")
+                        .param("email", "mismatch-" + UUID.randomUUID() + "@example.com")
+                        .param("phone", "+254711234567")
+                        .param("password", password)
+                        .param("confirmPassword", password + "different"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Passwords do not match.")));
 
         MockHttpSession session = new MockHttpSession();
         MvcResult login = mockMvc.perform(post("/login")
@@ -138,6 +164,29 @@ class CustomerAccountControllerTests {
                         .param("password", "secure-test-password-123")
                         .param("confirmPassword", "secure-test-password-123"))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void configuredAdministratorLoginStillRedirectsToAdminAndCustomerFailuresStayOnAccountLogin()
+            throws Exception {
+        assertTrue(passwordEncoder.matches(
+                "local-test-password-123",
+                userDetailsService.loadUserByUsername("test-admin").getPassword()));
+
+        mockMvc.perform(post("/login")
+                        .with(csrf())
+                        .param("username", "test-admin")
+                        .param("password", "local-test-password-123"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin"));
+
+        mockMvc.perform(post("/login")
+                        .with(csrf())
+                        .param("loginType", "customer")
+                        .param("username", "unknown@example.com")
+                        .param("password", "incorrect"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/account/login?error"));
     }
 
     private CustomerAccount createAccount(String email) {

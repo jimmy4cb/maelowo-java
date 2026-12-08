@@ -1,8 +1,8 @@
 package com.maelowo.maelowo.controller;
 
-import com.maelowo.maelowo.entity.CustomerOrder;
-import com.maelowo.maelowo.entity.CustomerAccount;
 import com.maelowo.maelowo.entity.Customer;
+import com.maelowo.maelowo.entity.CustomerAccount;
+import com.maelowo.maelowo.entity.CustomerOrder;
 import com.maelowo.maelowo.entity.InventoryMovement;
 import com.maelowo.maelowo.entity.InventoryMovementType;
 import com.maelowo.maelowo.entity.OrderItem;
@@ -11,8 +11,8 @@ import com.maelowo.maelowo.entity.Payment;
 import com.maelowo.maelowo.entity.PaymentMethod;
 import com.maelowo.maelowo.entity.PaymentStatus;
 import com.maelowo.maelowo.entity.Product;
-import com.maelowo.maelowo.repository.CustomerOrderRepository;
 import com.maelowo.maelowo.repository.CustomerAccountRepository;
+import com.maelowo.maelowo.repository.CustomerOrderRepository;
 import com.maelowo.maelowo.repository.InventoryMovementRepository;
 import com.maelowo.maelowo.repository.PaymentRepository;
 import com.maelowo.maelowo.repository.ProductRepository;
@@ -168,6 +168,7 @@ class CartCheckoutControllerTests {
         CustomerOrder order = orderRepository.findByReferenceIgnoreCase(reference).orElseThrow();
 
         assertEquals(account.getId(), order.getCustomerAccount().getId());
+        assertEquals(account.getCustomer().getId(), order.getCustomer().getId());
         assertEquals("Account Profile Name", order.getCustomer().getFullName());
         assertEquals(email, order.getCustomer().getEmail());
         mockMvc.perform(get("/account").with(user(email).roles("CUSTOMER")))

@@ -2,19 +2,21 @@ package com.maelowo.maelowo.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "customer_accounts")
+@Table(name = "customer_accounts", uniqueConstraints =
+        @UniqueConstraint(name = "uk_customer_accounts_customer_id", columnNames = "customer_id"))
 public class CustomerAccount {
 
     @Id

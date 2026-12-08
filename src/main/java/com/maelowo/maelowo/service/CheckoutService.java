@@ -11,8 +11,8 @@ import com.maelowo.maelowo.entity.PaymentMethod;
 import com.maelowo.maelowo.entity.PaymentStatus;
 import com.maelowo.maelowo.entity.Product;
 import com.maelowo.maelowo.entity.StockChangeType;
-import com.maelowo.maelowo.repository.CustomerOrderRepository;
 import com.maelowo.maelowo.repository.CustomerAccountRepository;
+import com.maelowo.maelowo.repository.CustomerOrderRepository;
 import com.maelowo.maelowo.repository.CustomerRepository;
 import com.maelowo.maelowo.repository.PaymentRepository;
 import com.maelowo.maelowo.repository.ProductRepository;
@@ -94,6 +94,9 @@ public class CheckoutService {
             customer = customerRepository.saveAndFlush(customer);
         } else {
             customer = account.getCustomer();
+            if (customer == null) {
+                throw new AccountUnavailableException();
+            }
         }
 
         CustomerOrder order = new CustomerOrder();

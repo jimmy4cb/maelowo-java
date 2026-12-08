@@ -48,7 +48,11 @@ public class CustomerAccountController {
     @PostMapping("/account/register")
     public String register(
             @Valid @ModelAttribute("registrationForm") AccountRegistrationForm form,
-            BindingResult bindingResult) {
+            BindingResult bindingResult,
+            Authentication authentication) {
+        if (isCustomer(authentication)) {
+            return "redirect:/account";
+        }
         if (form.getPassword() != null
                 && !form.getPassword().equals(form.getConfirmPassword())) {
             bindingResult.rejectValue("confirmPassword", "password.mismatch", "Passwords do not match.");

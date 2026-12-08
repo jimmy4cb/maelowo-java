@@ -53,7 +53,7 @@ The public cart uses the browser session. Guest checkout requires a name and pho
 
 Customer accounts are available at `/account/login` and `/account/register`. They use BCrypt password hashes and a separate `CUSTOMER` role; administrator access remains isolated. Registration creates a customer profile, signed-in checkouts reuse that profile and link orders to the account, and the account page shows its 50 most recent orders. Guest checkouts remain available, but past or future guest orders are not automatically linked to an account. Email verification and password recovery are not configured.
 
-Order item snapshots now include an optional product ID so stock can be restored on eligible cancellations. Before deploying with the production profile (`ddl-auto=validate`), apply reviewed migrations for nullable `product_id` on `customer_order_items`, the `customer_accounts` table and its customer-profile foreign key, and nullable `customer_account_id` on `customer_orders`; production schema migrations are not run automatically.
+Order item snapshots now include an optional product ID so stock can be restored on eligible cancellations. Before deploying with the production profile (`ddl-auto=validate`), apply reviewed migrations for nullable `product_id` on `customer_order_items`, the `customer_accounts` table and its required unique customer-profile foreign key, and nullable `customer_account_id` on `customer_orders`; production schema migrations are not run automatically.
 
 Run the test suite with:
 
