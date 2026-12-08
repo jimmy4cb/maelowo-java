@@ -15,6 +15,13 @@ public class Product {
     @Column(nullable = false, length = 150)
     private String name;
 
+    @Column(unique = true, length = 64)
+    private String sku;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "category_id")
+    private Category category;
+
     @Column(length = 1000)
     private String description;
 
@@ -37,6 +44,14 @@ public class Product {
 
     public String getName() {
         return name;
+    }
+
+    public String getSku() {
+        return sku;
+    }
+
+    public Category getCategory() {
+        return category;
     }
 
     public String getDescription() {
@@ -65,6 +80,14 @@ public class Product {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public void setSku(String sku) {
+        this.sku = sku;
+    }
+
+    public void setCategory(Category category) {
+        this.category = category;
     }
 
     public void setDescription(String description) {

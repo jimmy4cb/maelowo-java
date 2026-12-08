@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#193d27">
+    <title>Products | MaeLowo Foods Admin</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body class="admin-page">
+<div class="admin-shell">
+    <aside class="admin-sidebar" aria-label="Administration">
+        <a class="admin-brand" th:href="@{/admin}" aria-label="MaeLowo Foods admin dashboard">
+            <img src="/images/MAELOWO%20logo.png" alt="MaeLowo Foods">
+            <span>ADMINISTRATION</span>
+        </a>
+        <nav class="admin-nav" aria-label="Admin navigation">
+            <p class="admin-nav-label">WORKSPACE</p>
+            <a class="admin-nav-link" th:href="@{/admin}"><span class="admin-nav-mark">01</span>Dashboard</a>
+            <a class="admin-nav-link is-active" th:href="@{/admin/products}" aria-current="page"><span class="admin-nav-mark">02</span>Products</a>
+            <a class="admin-nav-link" th:href="@{/admin/categories}"><span class="admin-nav-mark">03</span>Categories</a>
+            <a class="admin-nav-link" th:href="@{/admin/orders}"><span class="admin-nav-mark">04</span>Orders</a>
+            <a class="admin-nav-link" th:href="@{/admin/customers}"><span class="admin-nav-mark">05</span>Customers</a>
+            <a class="admin-nav-link" th:href="@{/admin/inventory}"><span class="admin-nav-mark">06</span>Inventory</a>
+            <a class="admin-nav-link" th:href="@{/admin/payments}"><span class="admin-nav-mark">07</span>Payments</a>
+            <a class="admin-nav-link" th:href="@{/admin/reports}"><span class="admin-nav-mark">08</span>Reports</a>
+            <p class="admin-nav-label admin-nav-label-spaced">PREFERENCES</p>
+            <a class="admin-nav-link" th:href="@{/admin/settings}"><span class="admin-nav-mark">09</span>Admin Settings</a>
+        </nav>
+        <div class="admin-sidebar-bottom">
+            <div class="admin-sidebar-note"><span class="admin-status-dot" aria-hidden="true"></span><span>Store workspace</span></div>
+            <form th:action="@{/logout}" method="post">
+                <button class="admin-logout" type="submit"><span aria-hidden="true">&rarr;</span> Logout</button>
+            </form>
+        </div>
+    </aside>
+
+    <main class="admin-main">
+        <header class="admin-topbar">
+            <div class="admin-breadcrumb"><a th:href="@{/admin}">MaeLowo Foods</a><span aria-hidden="true">/</span><strong>Products</strong></div>
+            <div class="admin-topbar-actions">
+                <a class="admin-store-link" th:href="@{/}" target="_blank" rel="noopener">View storefront <span aria-hidden="true">&nearr;</span></a>
+                <div class="admin-avatar" aria-label="Administrator">M</div>
+            </div>
+        </header>
+
+        <div class="admin-content">
+            <div class="admin-page-heading">
+                <div>
+                    <p class="admin-eyebrow">CATALOGUE</p>
+                    <h1>Products</h1>
+                    <p class="admin-welcome-copy">Manage your product details, pricing and availability.</p>
+                </div>
+                <a class="admin-primary-button" th:href="@{/admin/products/new}"><span aria-hidden="true">+</span> Add product</a>
+            </div>
+
+            <div class="admin-message admin-message-success" role="status" th:if="${successMessage}" th:text="${successMessage}"></div>
+            <div class="admin-message admin-message-warning" role="status" th:if="${warningMessage}" th:text="${warningMessage}"></div>
+
+            <section class="admin-panel admin-product-list-panel" aria-label="Product catalogue">
+                <form class="admin-product-filters" method="get" th:action="@{/admin/products}">
+                    <label class="admin-search-field">
+                        <span class="visually-hidden">Search products</span>
+                        <span aria-hidden="true">&#9906;</span>
+                        <input type="search" name="q" placeholder="Search name or SKU" th:value="${q}">
+                    </label>
+                    <label class="admin-filter-field">
+                        <span class="visually-hidden">Filter by category</span>
+                        <select name="categoryId">
+                            <option value="">All categories</option>
+                            <option th:each="category : ${categories}" th:value="${category.id}" th:text="${category.name}" th:selected="${category.id == categoryId}">Category</option>
+                        </select>
+                    </label>
+                    <label class="admin-filter-field">
+                        <span class="visually-hidden">Filter by product status</span>
+                        <select name="status">
+                            <option value="" th:selected="${status == ''}">All statuses</option>
+                            <option value="active" th:selected="${status == 'active'}">Active</option>
+                            <option value="inactive" th:selected="${status == 'inactive'}">Inactive</option>
+                        </select>
+                    </label>
+                    <button class="admin-filter-button" type="submit">Apply filters</button>
+                    <a class="admin-clear-filters" th:href="@{/admin/products}">Clear</a>
+                </form>
+
+                <div class="admin-table-wrap">
+                    <table class="admin-product-table">
+                        <thead>
+                        <tr>
+                            <th scope="col">Product</th>
+                            <th scope="col">SKU</th>
+                            <th scope="col">Category</th>
+                            <th scope="col">Price</th>
+                            <th scope="col">Stock</th>
+                            <th scope="col">Status</th>
+                            <th scope="col"><span class="visually-hidden">Actions</span></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="product : ${products}">
+                            <td>
+                                <div class="admin-product-identity">
+                                    <div class="admin-product-thumb">
+                                        <img th:if="${product.imageUrl != null and !#strings.isEmpty(product.imageUrl)}" th:src="${product.imageUrl}" th:alt="${product.name}">
+                                        <span th:unless="${product.imageUrl != null and !#strings.isEmpty(product.imageUrl)}" aria-hidden="true">MF</span>
+                                    </div>
+                                    <div><strong th:text="${product.name}">Product name</strong><small th:text="${product.description != null and !#strings.isEmpty(product.description) ? product.description : 'No description'}">Product description</small></div>
+                                </div>
+                            </td>
+                            <td class="admin-code" th:text="${product.sku != null ? product.sku : '—'}">SKU</td>
+                            <td th:text="${product.category != null ? product.category.name : 'Unassigned'}">Category</td>
+                            <td class="admin-price">KSh <span th:text="${#numbers.formatDecimal(product.price, 1, 2)}">0.00</span></td>
+                            <td th:text="${product.stockQuantity}">0</td>
+                            <td><span class="admin-status-pill" th:classappend="${product.active} ? ' is-active' : ' is-inactive'" th:text="${product.active ? 'Active' : 'Inactive'}">Active</span></td>
+                            <td>
+                                <div class="admin-row-actions">
+                                    <a class="admin-row-action" th:href="@{/admin/products/{id}/edit(id=${product.id})}">Edit</a>
+                                    <form th:action="@{/admin/products/{id}/delete(id=${product.id})}" method="post" onsubmit="return confirm('Delete this product? This cannot be undone.');">
+                                        <button class="admin-row-delete" type="submit">Delete</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(products)}">
+                            <td colspan="7">
+                                <div class="admin-product-empty">
+                                    <span class="admin-empty-icon" aria-hidden="true">PR</span>
+                                    <strong>No products found</strong>
+                                    <p>Try changing your search or filters, or add your first product.</p>
+                                    <a class="admin-panel-link" th:href="@{/admin/products/new}">Add a product <span aria-hidden="true">&rarr;</span></a>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            <footer class="admin-footer">
+                <span>&copy; 2026 MaeLowo Foods</span>
+                <span>Good food <span aria-hidden="true">&bull;</span> Made for sharing</span>
+            </footer>
+        </div>
+    </main>
+</div>
+</body>
+</html>

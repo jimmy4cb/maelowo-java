@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#193d27">
+    <title th:text="${formTitle} + ' | MaeLowo Foods Admin'">Product | MaeLowo Foods Admin</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body class="admin-page">
+<div class="admin-shell">
+    <aside class="admin-sidebar" aria-label="Administration">
+        <a class="admin-brand" th:href="@{/admin}" aria-label="MaeLowo Foods admin dashboard">
+            <img src="/images/MAELOWO%20logo.png" alt="MaeLowo Foods">
+            <span>ADMINISTRATION</span>
+        </a>
+        <nav class="admin-nav" aria-label="Admin navigation">
+            <p class="admin-nav-label">WORKSPACE</p>
+            <a class="admin-nav-link" th:href="@{/admin}"><span class="admin-nav-mark">01</span>Dashboard</a>
+            <a class="admin-nav-link is-active" th:href="@{/admin/products}" aria-current="page"><span class="admin-nav-mark">02</span>Products</a>
+            <a class="admin-nav-link" th:href="@{/admin/categories}"><span class="admin-nav-mark">03</span>Categories</a>
+            <a class="admin-nav-link" th:href="@{/admin/orders}"><span class="admin-nav-mark">04</span>Orders</a>
+            <a class="admin-nav-link" th:href="@{/admin/customers}"><span class="admin-nav-mark">05</span>Customers</a>
+            <a class="admin-nav-link" th:href="@{/admin/inventory}"><span class="admin-nav-mark">06</span>Inventory</a>
+            <a class="admin-nav-link" th:href="@{/admin/payments}"><span class="admin-nav-mark">07</span>Payments</a>
+            <a class="admin-nav-link" th:href="@{/admin/reports}"><span class="admin-nav-mark">08</span>Reports</a>
+            <p class="admin-nav-label admin-nav-label-spaced">PREFERENCES</p>
+            <a class="admin-nav-link" th:href="@{/admin/settings}"><span class="admin-nav-mark">09</span>Admin Settings</a>
+        </nav>
+        <div class="admin-sidebar-bottom">
+            <div class="admin-sidebar-note"><span class="admin-status-dot" aria-hidden="true"></span><span>Store workspace</span></div>
+            <form th:action="@{/logout}" method="post">
+                <button class="admin-logout" type="submit"><span aria-hidden="true">&rarr;</span> Logout</button>
+            </form>
+        </div>
+    </aside>
+
+    <main class="admin-main">
+        <header class="admin-topbar">
+            <div class="admin-breadcrumb"><a th:href="@{/admin}">MaeLowo Foods</a><span aria-hidden="true">/</span><a th:href="@{/admin/products}">Products</a><span aria-hidden="true">/</span><strong th:text="${formTitle}">Product</strong></div>
+            <div class="admin-topbar-actions">
+                <a class="admin-store-link" th:href="@{/}" target="_blank" rel="noopener">View storefront <span aria-hidden="true">&nearr;</span></a>
+                <div class="admin-avatar" aria-label="Administrator">M</div>
+            </div>
+        </header>
+
+        <div class="admin-content">
+            <div class="admin-page-heading">
+                <div>
+                    <p class="admin-eyebrow">CATALOGUE</p>
+                    <h1 th:text="${formTitle}">Product</h1>
+                    <p class="admin-welcome-copy">Keep product information accurate for your customers.</p>
+                </div>
+                <a class="admin-secondary-button" th:href="@{/admin/products}"><span aria-hidden="true">&larr;</span> Back to products</a>
+            </div>
+
+            <form class="admin-product-form admin-panel" method="post" enctype="multipart/form-data" th:action="@{/admin/products}" th:object="${productForm}">
+                <input type="hidden" th:field="*{id}">
+                <div class="admin-form-section">
+                    <div class="admin-form-section-heading">
+                        <h2>Product information</h2>
+                        <p>Give customers the details they need to choose your product.</p>
+                    </div>
+                    <div class="admin-form-grid">
+                        <div class="admin-form-field">
+                            <label for="name">Product name <span aria-hidden="true">*</span></label>
+                            <input id="name" type="text" th:field="*{name}" maxlength="150" required autocomplete="off">
+                            <small class="admin-field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Name error</small>
+                        </div>
+                        <div class="admin-form-field">
+                            <label for="sku">SKU code <span aria-hidden="true">*</span></label>
+                            <input id="sku" type="text" th:field="*{sku}" maxlength="64" required autocomplete="off" placeholder="e.g. MLF-PEANUT-250">
+                            <small class="admin-field-hint">Use letters, numbers, dots, underscores or hyphens.</small>
+                            <small class="admin-field-error" th:if="${#fields.hasErrors('sku')}" th:errors="*{sku}">SKU error</small>
+                        </div>
+                        <div class="admin-form-field">
+                            <label for="categoryId">Category <span aria-hidden="true">*</span></label>
+                            <select id="categoryId" th:field="*{categoryId}" required>
+                                <option value="">Choose a category</option>
+                                <option th:each="category : ${categories}" th:value="${category.id}" th:text="${category.name}">Category</option>
+                            </select>
+                            <small class="admin-field-error" th:if="${#fields.hasErrors('categoryId')}" th:errors="*{categoryId}">Category error</small>
+                        </div>
+                        <div class="admin-form-field">
+                            <label for="price">Selling price <span aria-hidden="true">*</span></label>
+                            <div class="admin-input-prefix"><span>KSh</span><input id="price" type="number" th:field="*{price}" min="0.01" step="0.01" required></div>
+                            <small class="admin-field-error" th:if="${#fields.hasErrors('price')}" th:errors="*{price}">Price error</small>
+                        </div>
+                        <div class="admin-form-field admin-form-field-wide">
+                            <label for="description">Description</label>
+                            <textarea id="description" rows="4" th:field="*{description}" maxlength="1000" placeholder="Describe the product and what makes it special."></textarea>
+                            <small class="admin-field-hint">Up to 1,000 characters.</small>
+                            <small class="admin-field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Description error</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="admin-form-section">
+                    <div class="admin-form-section-heading">
+                        <h2>Stock and visibility</h2>
+                        <p>Set the current quantity and choose whether customers can see this product.</p>
+                    </div>
+                    <div class="admin-form-grid admin-form-grid-stock">
+                        <div class="admin-form-field">
+                            <label for="stockQuantity">Stock quantity <span aria-hidden="true">*</span></label>
+                            <input id="stockQuantity" type="number" th:field="*{stockQuantity}" min="0" step="1" required>
+                            <small class="admin-field-error" th:if="${#fields.hasErrors('stockQuantity')}" th:errors="*{stockQuantity}">Stock error</small>
+                        </div>
+                        <label class="admin-toggle-field" for="active">
+                            <span class="admin-toggle-copy"><strong>Product is active</strong><small>Active products are available on the storefront.</small></span>
+                            <input id="active" type="checkbox" th:field="*{active}">
+                            <span class="admin-toggle-ui" aria-hidden="true"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="admin-form-section">
+                    <div class="admin-form-section-heading">
+                        <h2>Product image</h2>
+                        <p>Upload a clear JPEG or PNG image, up to 5 MB.</p>
+                    </div>
+                    <div class="admin-image-upload">
+                        <div class="admin-image-preview">
+                            <img th:if="${currentImageUrl != null and !#strings.isEmpty(currentImageUrl)}" th:src="${currentImageUrl}" alt="Current product image">
+                            <span th:unless="${currentImageUrl != null and !#strings.isEmpty(currentImageUrl)}" aria-hidden="true">MF</span>
+                        </div>
+                        <div class="admin-form-field">
+                            <label for="image">Choose an image</label>
+                            <input id="image" type="file" name="image" accept="image/jpeg,image/png">
+                            <small class="admin-field-hint">Leave this blank to keep the current image.</small>
+                            <small class="admin-field-error" th:if="${#fields.hasErrors('image')}" th:errors="*{image}">Image error</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="admin-form-actions">
+                    <a class="admin-secondary-button" th:href="@{/admin/products}">Cancel</a>
+                    <button class="admin-primary-button" type="submit" th:text="${productForm.id == null ? 'Create product' : 'Save changes'}">Save product</button>
+                </div>
+            </form>
+
+            <footer class="admin-footer">
+                <span>&copy; 2026 MaeLowo Foods</span>
+                <span>Good food <span aria-hidden="true">&bull;</span> Made for sharing</span>
+            </footer>
+        </div>
+    </main>
+</div>
+</body>
+</html>

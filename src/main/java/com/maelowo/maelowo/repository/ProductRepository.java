@@ -3,6 +3,8 @@ package com.maelowo.maelowo.repository;
 
 import com.maelowo.maelowo.entity.Product;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -13,4 +15,22 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     List<Product> findByActiveTrue();
 
     List<Product> findByNameContainingIgnoreCase(String name);
+
+    boolean existsBySkuIgnoreCaseAndIdNot(String sku, Long id);
+
+    boolean existsBySkuIgnoreCase(String sku);
+
+    @Query("""
+            select p from Product p
+            where (:search is null or :search = ''
+                or lower(p.name) like lower(concat('%', :search, '%'))
+                or lower(coalesce(p.sku, '')) like lower(concat('%', :search, '%')))
+              and (:categoryId is null or p.category.id = :categoryId)
+              and (:active is null or p.active = :active)
+            order by p.name
+            """)
+    List<Product> searchAdminProducts(
+            @Param("search") String search,
+            @Param("categoryId") Long categoryId,
+            @Param("active") Boolean active);
 }
