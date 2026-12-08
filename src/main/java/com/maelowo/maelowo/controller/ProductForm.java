@@ -39,6 +39,7 @@ public class ProductForm {
     private Integer stockQuantity;
 
     private boolean active = true;
+    private String imageError;
 
     public Long getId() {
         return id;
@@ -72,6 +73,10 @@ public class ProductForm {
         return active;
     }
 
+    public String getImageError() {
+        return imageError;
+    }
+
     public void setId(Long id) {
         this.id = id;
     }
@@ -102,5 +107,9 @@ public class ProductForm {
 
     public void setActive(boolean active) {
         this.active = active;
+    }
+
+    public void setImageError(String imageError) {
+        this.imageError = imageError;
     }
 }

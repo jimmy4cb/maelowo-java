@@ -56,6 +56,9 @@
 
             <form class="admin-product-form admin-panel" method="post" enctype="multipart/form-data" th:action="@{/admin/products}" th:object="${productForm}">
                 <input type="hidden" th:field="*{id}">
+                <div class="admin-form-errors" role="alert" th:if="${#fields.hasGlobalErrors()}">
+                    <p th:each="error : ${#fields.globalErrors()}" th:text="${error}">Please correct the highlighted fields.</p>
+                </div>
                 <div class="admin-form-section">
                     <div class="admin-form-section-heading">
                         <h2>Product information</h2>
@@ -128,7 +131,7 @@
                             <label for="image">Choose an image</label>
                             <input id="image" type="file" name="image" accept="image/jpeg,image/png">
                             <small class="admin-field-hint">Leave this blank to keep the current image.</small>
-                            <small class="admin-field-error" th:if="${#fields.hasErrors('image')}" th:errors="*{image}">Image error</small>
+                            <small class="admin-field-error" th:if="${#fields.hasErrors('imageError')}" th:errors="*{imageError}">Image error</small>
                         </div>
                     </div>
                 </div>

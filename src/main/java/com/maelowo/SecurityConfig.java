@@ -3,6 +3,7 @@ package com.maelowo.maelowo;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
 
@@ -14,16 +15,14 @@ public class SecurityConfig {
             throws Exception {
 
         http
-            .csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(
                     "/",
-                    "/css/**",
-                    "/js/**",
+                    "/style.css",
                     "/images/**",
-                    "/api/products",
-                    "/api/products/**"
+                    "/uploads/products/**"
                 ).permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/products", "/api/products/**").permitAll()
                 .anyRequest().authenticated()
             )
             .formLogin(form -> form.permitAll());

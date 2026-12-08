@@ -19,13 +19,11 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
-import java.util.List;
 
 @Controller
 @RequestMapping("/admin/products")
@@ -104,10 +102,10 @@ public class AdminProductController {
             try {
                 uploadedImageUrl = productImageStorage.store(image);
             } catch (IllegalArgumentException ex) {
-                bindingResult.rejectValue("image", "product.image.invalid", ex.getMessage());
+                bindingResult.rejectValue("imageError", "product.image.invalid", ex.getMessage());
             } catch (IOException ex) {
                 log.error("Could not save product image", ex);
-                bindingResult.rejectValue("image", "product.image.storage", "The image could not be saved. Please try again.");
+                bindingResult.rejectValue("imageError", "product.image.storage", "The image could not be saved. Please try again.");
             }
         }
 
@@ -135,7 +133,7 @@ public class AdminProductController {
             productService.saveProduct(product);
         } catch (DataIntegrityViolationException ex) {
             deleteUploadedImageIfPresent(uploadedImageUrl);
-            bindingResult.rejectValue("sku", "product.sku.conflict", "This SKU is already in use.");
+            bindingResult.reject("product.save.conflict", "The product could not be saved. Check that the SKU is unique and try again.");
             prepareForm(model, form, form.getId() == null ? "Add product" : "Edit product", oldImageUrl);
             return "admin/products/form";
         }
