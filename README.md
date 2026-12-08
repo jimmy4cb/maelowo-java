@@ -8,7 +8,7 @@ Use Java 21 and the Maven Wrapper from the project directory:
 .\mvnw.cmd spring-boot:run
 ```
 
-The admin area uses environment-provided credentials; no admin password is stored in the repository. Set both variables before starting the application. The password must be at least 12 characters. In PowerShell, enter it without echoing it:
+The admin area uses environment-provided credentials; no admin password is stored in the repository. Set both variables before starting the application. The password must be at least 12 characters and no more than 72 UTF-8 bytes. In PowerShell, enter it without echoing it:
 
 ```powershell
 $env:MAELOWO_ADMIN_USERNAME = Read-Host "Admin username"

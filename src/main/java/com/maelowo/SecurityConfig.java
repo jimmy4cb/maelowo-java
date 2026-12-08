@@ -16,6 +16,8 @@ import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.util.StringUtils;
 
+import java.nio.charset.StandardCharsets;
+
 @Configuration
 public class SecurityConfig {
 
@@ -74,6 +76,9 @@ public class SecurityConfig {
         }
         if (configuredPassword.length() < 12) {
             throw new IllegalStateException("MAELOWO_ADMIN_PASSWORD must contain at least 12 characters.");
+        }
+        if (configuredPassword.getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new IllegalStateException("MAELOWO_ADMIN_PASSWORD must not exceed 72 UTF-8 bytes.");
         }
 
         return new InMemoryUserDetailsManager(User.withUsername(configuredUsername.trim())

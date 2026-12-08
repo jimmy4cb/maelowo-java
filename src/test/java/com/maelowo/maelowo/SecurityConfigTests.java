@@ -6,6 +6,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SecurityConfigTests {
@@ -23,5 +24,16 @@ class SecurityConfigTests {
         assertTrue(passwordEncoder.matches(password, administrator.getPassword()));
         assertTrue(administrator.getAuthorities().stream()
                 .anyMatch(authority -> authority.getAuthority().equals("ROLE_ADMIN")));
+    }
+
+    @Test
+    void rejectsPasswordsOutsideBcryptLimits() {
+        BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+        SecurityConfig securityConfig = new SecurityConfig();
+
+        assertThrows(IllegalStateException.class,
+                () -> securityConfig.adminUserDetailsService("test-admin", "short", passwordEncoder));
+        assertThrows(IllegalStateException.class,
+                () -> securityConfig.adminUserDetailsService("test-admin", "a".repeat(73), passwordEncoder));
     }
 }
