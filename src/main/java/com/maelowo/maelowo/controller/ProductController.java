@@ -5,6 +5,8 @@ import com.maelowo.maelowo.entity.Product;
 import com.maelowo.maelowo.service.ProductService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -56,6 +58,11 @@ public class ProductController {
         existingProduct.setImageUrl(product.getImageUrl());
         existingProduct.setActive(product.isActive());
 
-        return productService.saveProduct(existingProduct);
+        try {
+            return productService.saveProduct(existingProduct);
+        } catch (ObjectOptimisticLockingFailureException ex) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "The product changed in another session. Reload it and retry.", ex);
+        }
     }
 }

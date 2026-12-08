@@ -1,9 +1,9 @@
 
 package com.maelowo.maelowo.controller;
 
-import com.maelowo.maelowo.service.OrderService;
 import com.maelowo.maelowo.service.CustomerService;
 import com.maelowo.maelowo.service.InventoryService;
+import com.maelowo.maelowo.service.OrderService;
 import com.maelowo.maelowo.service.ProductService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;

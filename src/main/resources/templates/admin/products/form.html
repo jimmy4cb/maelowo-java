@@ -77,7 +77,7 @@
                         <div class="admin-form-field" th:if="${productForm.id == null}">
                             <label for="stockQuantity">Stock quantity <span aria-hidden="true">*</span></label>
                             <input id="stockQuantity" type="number" th:field="*{stockQuantity}" min="0" step="1" required>
-                            <small class="admin-field-hint">Opening stock is recorded in the inventory movement history.</small>
+                            <small class="admin-field-hint">Nonzero opening stock is recorded in the inventory movement history.</small>
                             <small class="admin-field-error" th:if="${#fields.hasErrors('stockQuantity')}" th:errors="*{stockQuantity}">Stock error</small>
                         </div>
                         <div class="admin-form-field" th:unless="${productForm.id == null}">

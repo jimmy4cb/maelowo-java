@@ -33,7 +33,7 @@ The admin order pages are available at `/admin/orders`. They display order, cust
 
 Customer records and order history are available under `/admin/customers`. Customer profiles are read-only and are populated from genuine checkout or trusted integration data; the dashboard customer count and recent activity use those records.
 
-Inventory is managed at `/admin/inventory`. Stock-in, stock-out, and counted-quantity adjustments are recorded with an audit reason and administrator. Stock-outs cannot make inventory negative. The low-stock threshold defaults to 5 units and can be changed with `MAELOWO_LOW_STOCK_THRESHOLD`. New products record opening stock as an inventory movement, and later product edits cannot bypass the inventory ledger.
+Inventory is managed at `/admin/inventory`. Stock-in, stock-out, and counted-quantity adjustments are recorded with an audit reason and administrator. Stock-outs cannot make inventory negative. The low-stock threshold defaults to 5 units and can be changed with `MAELOWO_LOW_STOCK_THRESHOLD`. Nonzero opening stock is recorded as an inventory movement, and later product edits cannot bypass the inventory ledger.
 
 Run the test suite with:
 
