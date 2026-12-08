@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#245b36">
+    <meta name="description"
+          th:content="${product.description != null and !#strings.isEmpty(product.description) ? product.description : 'View verified product information from the MaeLowo Foods catalogue.'}">
+    <title th:text="${product.name + ' | MaeLowo Foods'}">Product | MaeLowo Foods</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" th:href="@{/}" aria-label="MaeLowo Foods home">
+        <img th:src="@{/images/MAELOWO%20logo.png}" alt="MaeLowo Foods">
+    </a>
+    <nav class="site-nav" aria-label="Main navigation">
+        <a class="nav-link" th:href="@{/}">Home</a>
+        <a class="nav-link" th:href="@{/#about}">Our story</a>
+        <a class="nav-link" th:href="@{/shop}" aria-current="page">Shop</a>
+        <a class="nav-link" th:href="@{/#contact}">Contact</a>
+    </nav>
+    <a class="header-shop-link" th:href="@{/shop}">Shop now <span aria-hidden="true">&rarr;</span></a>
+</header>
+
+<main class="section-wrap product-detail-page">
+    <nav class="product-breadcrumb" aria-label="Breadcrumb">
+        <a th:href="@{/}">Home</a>
+        <span aria-hidden="true">/</span>
+        <a th:href="@{/shop}">Shop</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page" th:text="${product.name}">Product name</span>
+    </nav>
+
+    <article class="product-detail">
+        <div class="product-detail-image">
+            <img th:if="${product.imageUrl != null and !#strings.isEmpty(product.imageUrl)}"
+                 th:src="@{${product.imageUrl}}" th:alt="${product.name}"
+                 decoding="async">
+            <span class="image-fallback"
+                  th:unless="${product.imageUrl != null and !#strings.isEmpty(product.imageUrl)}"
+                  aria-hidden="true">Image unavailable</span>
+        </div>
+        <div class="product-detail-copy">
+            <p class="eyebrow" th:if="${product.category != null}" th:text="${product.category.name}">Category</p>
+            <h1 th:text="${product.name}">Product name</h1>
+            <p class="product-detail-description"
+               th:text="${#strings.isEmpty(product.description) ? 'A product description has not been added yet.' : product.description}">
+                Product description
+            </p>
+            <p class="product-detail-price">
+                KSh <span th:text="${#numbers.formatDecimal(product.price, 1, 'COMMA', 2, 'POINT')}">0.00</span>
+            </p>
+            <p class="stock-status"
+               th:classappend="${product.stockQuantity > 0} ? ' is-in-stock' : ' is-out-of-stock'">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span th:if="${product.stockQuantity > 0}">In stock</span>
+                <span th:unless="${product.stockQuantity > 0}">Out of stock</span>
+            </p>
+            <dl class="product-detail-facts">
+                <div th:if="${product.sku != null and !#strings.isEmpty(product.sku)}">
+                    <dt>SKU</dt>
+                    <dd th:text="${product.sku}">SKU</dd>
+                </div>
+                <div th:if="${product.category != null}">
+                    <dt>Category</dt>
+                    <dd th:text="${product.category.name}">Category</dd>
+                </div>
+            </dl>
+            <p class="product-information-note">
+                Ingredient, nutrition, allergen, and storage information is not listed until verified product details are available.
+            </p>
+            <a class="button button-primary" th:href="@{/#contact}">Contact MaeLowo Foods <span aria-hidden="true">&rarr;</span></a>
+            <a class="product-back-link" th:href="@{/shop}">&larr; Back to shop</a>
+        </div>
+    </article>
+</main>
+
+<footer class="site-footer">
+    <a class="footer-brand" th:href="@{/}">
+        <img th:src="@{/images/MAELOWO%20logo.png}" alt="MaeLowo Foods">
+    </a>
+    <p>&copy; 2026 MaeLowo Foods. All rights reserved.</p>
+    <p>From Soil to Your Table.</p>
+</footer>
+</body>
+</html>

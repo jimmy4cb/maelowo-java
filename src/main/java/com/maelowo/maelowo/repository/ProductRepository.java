@@ -3,6 +3,9 @@ package com.maelowo.maelowo.repository;
 
 import com.maelowo.maelowo.dto.ProductResponse;
 import com.maelowo.maelowo.entity.Product;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -15,6 +18,43 @@ import java.util.Optional;
 public interface ProductRepository extends JpaRepository<Product, Long> {
 
     List<Product> findByActiveTrue();
+
+    @EntityGraph(attributePaths = "category")
+    Optional<Product> findByIdAndActiveTrue(Long id);
+
+    @EntityGraph(attributePaths = "category")
+    @Query(value = """
+            select p from Product p
+            left join p.category category
+            where p.active = true
+              and (:search is null or :search = ''
+                   or lower(p.name) like lower(concat('%', :search, '%'))
+                   or lower(coalesce(p.sku, '')) like lower(concat('%', :search, '%'))
+                   or lower(coalesce(p.description, '')) like lower(concat('%', :search, '%'))
+                   or lower(coalesce(category.name, '')) like lower(concat('%', :search, '%')))
+              and (:categoryId is null or category.id = :categoryId)
+              and (:minimumPrice is null or p.price >= :minimumPrice)
+              and (:maximumPrice is null or p.price <= :maximumPrice)
+            """,
+            countQuery = """
+                    select count(p) from Product p
+                    left join p.category category
+                    where p.active = true
+                      and (:search is null or :search = ''
+                           or lower(p.name) like lower(concat('%', :search, '%'))
+                           or lower(coalesce(p.sku, '')) like lower(concat('%', :search, '%'))
+                           or lower(coalesce(p.description, '')) like lower(concat('%', :search, '%'))
+                           or lower(coalesce(category.name, '')) like lower(concat('%', :search, '%')))
+                      and (:categoryId is null or category.id = :categoryId)
+                      and (:minimumPrice is null or p.price >= :minimumPrice)
+                      and (:maximumPrice is null or p.price <= :maximumPrice)
+                    """)
+    Page<Product> searchActiveCatalogProducts(
+            @Param("search") String search,
+            @Param("categoryId") Long categoryId,
+            @Param("minimumPrice") java.math.BigDecimal minimumPrice,
+            @Param("maximumPrice") java.math.BigDecimal maximumPrice,
+            Pageable pageable);
 
     @Query("""
             select new com.maelowo.maelowo.dto.ProductResponse(

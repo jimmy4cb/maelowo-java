@@ -7,6 +7,8 @@ import com.maelowo.maelowo.entity.InventoryMovement;
 import com.maelowo.maelowo.entity.InventoryMovementType;
 import com.maelowo.maelowo.repository.InventoryMovementRepository;
 import com.maelowo.maelowo.repository.ProductRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,6 +36,23 @@ public class ProductService {
 
     public Optional<Product> getProductById(Long id) {
         return productRepository.findById(id);
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<Product> getActiveProductById(Long id) {
+        return productRepository.findByIdAndActiveTrue(id);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Product> searchCatalogProducts(
+            String search,
+            Long categoryId,
+            java.math.BigDecimal minimumPrice,
+            java.math.BigDecimal maximumPrice,
+            Pageable pageable) {
+        String normalizedSearch = search == null || search.isBlank() ? null : search.trim();
+        return productRepository.searchActiveCatalogProducts(
+                normalizedSearch, categoryId, minimumPrice, maximumPrice, pageable);
     }
 
     public List<ProductResponse> getActiveProductResponses() {

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#245b36">
+    <meta name="description" content="Browse the current MaeLowo Foods product catalogue. Search, filter by category and price, and view product details.">
+    <title>Shop | MaeLowo Foods</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" th:href="@{/}" aria-label="MaeLowo Foods home">
+        <img th:src="@{/images/MAELOWO%20logo.png}" alt="MaeLowo Foods">
+    </a>
+    <nav class="site-nav" aria-label="Main navigation">
+        <a class="nav-link" th:href="@{/}">Home</a>
+        <a class="nav-link" th:href="@{/#about}">Our story</a>
+        <a class="nav-link" th:href="@{/shop}" aria-current="page">Shop</a>
+        <a class="nav-link" th:href="@{/#contact}">Contact</a>
+    </nav>
+    <a class="header-shop-link" th:href="@{/shop}">Shop now <span aria-hidden="true">&rarr;</span></a>
+</header>
+
+<main>
+    <section class="shop-hero">
+        <div class="section-wrap">
+            <p class="eyebrow">From Soil to Your Table.</p>
+            <h1 class="section-title">Shop MaeLowo Foods</h1>
+            <p class="section-intro">Browse products currently listed and available in our catalogue.</p>
+        </div>
+    </section>
+
+    <section class="products-section shop-section" aria-label="Product catalogue">
+        <div class="section-wrap">
+            <form class="shop-filters" method="get" th:action="@{/shop}">
+                <div class="shop-filter-field shop-search-field">
+                    <label for="shop-search">Search products</label>
+                    <input id="shop-search" name="q" type="search" maxlength="100"
+                           placeholder="Name, SKU, description or category"
+                           th:value="${q}">
+                </div>
+                <div class="shop-filter-field">
+                    <label for="shop-category">Category</label>
+                    <select id="shop-category" name="categoryId">
+                        <option value="">All categories</option>
+                        <option th:each="category : ${categories}"
+                                th:value="${category.id}"
+                                th:text="${category.name}"
+                                th:selected="${categoryId != null and category.id == categoryId}">Category</option>
+                    </select>
+                </div>
+                <div class="shop-filter-field">
+                    <label for="shop-min-price">Min price (KSh)</label>
+                    <input id="shop-min-price" name="minPrice" type="number" min="0" step="0.01"
+                           inputmode="decimal" th:value="${minPrice}">
+                </div>
+                <div class="shop-filter-field">
+                    <label for="shop-max-price">Max price (KSh)</label>
+                    <input id="shop-max-price" name="maxPrice" type="number" min="0" step="0.01"
+                           inputmode="decimal" th:value="${maxPrice}">
+                </div>
+                <div class="shop-filter-field">
+                    <label for="shop-sort">Sort by</label>
+                    <select id="shop-sort" name="sort">
+                        <option value="name" th:selected="${sort == 'name'}">Name</option>
+                        <option value="price-asc" th:selected="${sort == 'price-asc'}">Price: low to high</option>
+                        <option value="price-desc" th:selected="${sort == 'price-desc'}">Price: high to low</option>
+                    </select>
+                </div>
+                <div class="shop-filter-actions">
+                    <button class="button button-primary" type="submit">Apply filters</button>
+                    <a class="shop-clear-link" th:href="@{/shop}">Clear</a>
+                </div>
+            </form>
+
+            <div class="shop-results-heading">
+                <p th:text="${products.totalElements == 1 ? '1 product found' : products.totalElements + ' products found'}">Products found</p>
+                <p th:if="${products.totalPages > 0}"
+                   th:text="|Page ${products.number + 1} of ${products.totalPages}|">Page 1 of 1</p>
+            </div>
+
+            <div class="product-container shop-product-grid">
+                <article class="product-card" th:each="product : ${products.content}">
+                    <div class="product-image">
+                        <img th:if="${product.imageUrl != null and !#strings.isEmpty(product.imageUrl)}"
+                             th:src="@{${product.imageUrl}}" th:alt="${product.name}"
+                             loading="lazy" decoding="async">
+                        <span class="image-fallback"
+                              th:unless="${product.imageUrl != null and !#strings.isEmpty(product.imageUrl)}"
+                              aria-hidden="true">Image unavailable</span>
+                    </div>
+                    <div class="product-info">
+                        <p class="shop-product-category"
+                           th:if="${product.category != null}"
+                           th:text="${product.category.name}">Category</p>
+                        <h2 th:text="${product.name}">Product name</h2>
+                        <p class="product-description"
+                           th:text="${#strings.isEmpty(product.description) ? 'Product details will be added when verified information is available.' : product.description}">
+                            Product description
+                        </p>
+                        <strong class="product-price">
+                            KSh <span th:text="${#numbers.formatDecimal(product.price, 1, 'COMMA', 2, 'POINT')}">0.00</span>
+                        </strong>
+                        <p class="stock-status"
+                           th:classappend="${product.stockQuantity > 0} ? ' is-in-stock' : ' is-out-of-stock'">
+                            <span class="status-dot" aria-hidden="true"></span>
+                            <span th:if="${product.stockQuantity > 0}">In stock</span>
+                            <span th:unless="${product.stockQuantity > 0}">Out of stock</span>
+                        </p>
+                        <a class="button button-card"
+                           th:href="@{/products/{id}(id=${product.id})}">View product details <span aria-hidden="true">&rarr;</span></a>
+                    </div>
+                </article>
+                <div class="empty-state" th:if="${products.empty}">
+                    <h2>No products found</h2>
+                    <p th:if="${q != '' or categoryId != null or minPrice != null or maxPrice != null}">
+                        Try changing your search or filters to see available products.
+                    </p>
+                    <p th:if="${q == '' and categoryId == null and minPrice == null and maxPrice == null}">
+                        There are no active products in the catalogue right now. Please check back soon.
+                    </p>
+                    <a class="text-link" th:href="@{/shop}">Clear filters <span aria-hidden="true">&rarr;</span></a>
+                </div>
+            </div>
+
+            <nav class="shop-pagination" aria-label="Product pages" th:if="${products.totalPages > 1}">
+                <a th:if="${products.hasPrevious()}"
+                   th:href="@{/shop(q=${q}, categoryId=${categoryId}, minPrice=${minPrice}, maxPrice=${maxPrice}, sort=${sort}, page=${products.number - 1})}">
+                    Previous
+                </a>
+                <span th:text="|Page ${products.number + 1} of ${products.totalPages}|">Page 1 of 1</span>
+                <a th:if="${products.hasNext()}"
+                   th:href="@{/shop(q=${q}, categoryId=${categoryId}, minPrice=${minPrice}, maxPrice=${maxPrice}, sort=${sort}, page=${products.number + 1})}">
+                    Next
+                </a>
+            </nav>
+        </div>
+    </section>
+</main>
+
+<footer class="site-footer">
+    <a class="footer-brand" th:href="@{/}">
+        <img th:src="@{/images/MAELOWO%20logo.png}" alt="MaeLowo Foods">
+    </a>
+    <p>&copy; 2026 MaeLowo Foods. All rights reserved.</p>
+    <p>From Soil to Your Table.</p>
+</footer>
+</body>
+</html>

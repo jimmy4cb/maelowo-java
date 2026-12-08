@@ -4,12 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#245b36">
-    <meta name="description" content="Shop MaeLowo Foods peanut butter, made with care and packed for every day.">
-    <title>MaeLowo Foods | Good Food, Made for Sharing</title>
+    <meta name="description" content="MaeLowo Foods — From Soil to Your Table. Explore our current product range and learn about our social enterprise in Kisumu.">
+    <title>MaeLowo Foods | From Soil to Your Table</title>
     <link rel="stylesheet" href="/style.css" th:href="@{/style.css}">
 </head>
 <body>
-<div class="announcement-bar">Locally made goodness <span aria-hidden="true">&bull;</span> Made to share</div>
+<div class="announcement-bar">Freshness you can trust. Quality you deserve.</div>
 <header class="site-header">
     <a class="brand" th:href="@{/}" aria-label="MaeLowo Foods home">
         <img src="/images/MAELOWO%20logo.png" alt="MaeLowo Foods">
@@ -17,48 +17,47 @@
     <nav class="site-nav" aria-label="Main navigation">
         <a class="nav-link" th:href="@{/}">Home</a>
         <a class="nav-link" href="#about">Our story</a>
-        <a class="nav-link" href="#products">Shop</a>
+        <a class="nav-link" th:href="@{/shop}">Shop</a>
         <a class="nav-link" href="#contact">Contact</a>
     </nav>
-    <a class="header-shop-link" href="#products">Shop now <span aria-hidden="true">&rarr;</span></a>
+    <a class="header-shop-link" th:href="@{/shop}">Shop now <span aria-hidden="true">&rarr;</span></a>
 </header>
 
 <main>
     <section class="hero" aria-labelledby="hero-title">
         <div class="hero-inner">
             <div class="hero-copy">
-                <p class="eyebrow">A little goodness in every spoonful</p>
-                <h1 id="hero-title">Good food.<br><span>Made for sharing.</span></h1>
+                <p class="eyebrow">Freshness you can trust. Quality you deserve.</p>
+                <h1 id="hero-title">From Soil<br><span>to Your Table.</span></h1>
                 <p class="hero-description">
-                    Discover the rich, comforting taste of MaeLowo peanut butter.
-                    Thoughtfully made for breakfast, snack time, and everything in between.
+                    Discover MaeLowo Foods and explore the products currently available in our shop.
                 </p>
-                <a href="#products" class="button button-primary">Shop our products <span aria-hidden="true">&rarr;</span></a>
+                <a th:href="@{/shop}" class="button button-primary">Shop our products <span aria-hidden="true">&rarr;</span></a>
             </div>
-            <div class="hero-art" aria-label="MaeLowo Foods peanut products" role="img">
+            <div class="hero-art" aria-label="MaeLowo Foods product packaging" role="img">
                 <span class="art-sun"></span>
                 <span class="art-leaf art-leaf-one"></span>
                 <span class="art-leaf art-leaf-two"></span>
                 <img class="hero-pack hero-pack-back" src="/images/maelowo%20400g.png" alt="">
                 <img class="hero-pack hero-pack-front" src="/images/maelowo%20800g.png" alt="">
-                <span class="art-caption">Smooth, rich<br>peanut goodness</span>
+                <span class="art-caption">MaeLowo<br>Foods</span>
             </div>
         </div>
     </section>
 
     <section class="benefits" aria-label="Why choose MaeLowo Foods">
-        <div><span class="benefit-icon" aria-hidden="true">&#10003;</span><span>Made with care</span></div>
-        <div><span class="benefit-icon" aria-hidden="true">&#10003;</span><span>Rich peanut taste</span></div>
-        <div><span class="benefit-icon" aria-hidden="true">&#10003;</span><span>Goodness for every day</span></div>
-        <div><span class="benefit-icon" aria-hidden="true">&#10003;</span><span>Packed for sharing</span></div>
+        <div><span class="benefit-icon" aria-hidden="true">&#10003;</span><span>From Soil to Your Table</span></div>
+        <div><span class="benefit-icon" aria-hidden="true">&#10003;</span><span>Freshness you can trust</span></div>
+        <div><span class="benefit-icon" aria-hidden="true">&#10003;</span><span>Quality you deserve</span></div>
+        <div><span class="benefit-icon" aria-hidden="true">&#10003;</span><span>A social enterprise with purpose</span></div>
     </section>
 
     <section id="products" class="products-section" aria-labelledby="products-title">
         <div class="section-wrap">
             <div class="section-heading">
-                <p class="eyebrow">Find your favourite</p>
-                <h2 id="products-title" class="section-title">Goodness in every size</h2>
-                <p class="section-intro">Choose the pack that fits your table.</p>
+                <p class="eyebrow">Current catalogue</p>
+                <h2 id="products-title" class="section-title">Explore our products</h2>
+                <p class="section-intro">Product names, prices, and availability shown here come from our current catalogue.</p>
             </div>
 
             <div class="product-container">
@@ -73,71 +72,67 @@
                         <span
                             class="image-fallback"
                             th:unless="${product.imageUrl != null and !#strings.isEmpty(product.imageUrl)}"
-                            aria-hidden="true">🥜</span>
+                            aria-hidden="true">Image unavailable</span>
                     </div>
                     <div class="product-info">
                         <h3 th:text="${product.name}">Product Name</h3>
-                        <p class="product-description" th:text="${product.description}">Product description</p>
-                        <strong class="product-price">KSh <span th:text="${product.price}">0.00</span></strong>
+                        <p class="product-description" th:text="${#strings.isEmpty(product.description) ? 'Product details will be added when verified information is available.' : product.description}">Product description</p>
+                        <strong class="product-price">KSh <span th:text="${#numbers.formatDecimal(product.price, 1, 'COMMA', 2, 'POINT')}">0.00</span></strong>
                         <p class="stock-status" th:classappend="${product.stockQuantity > 0} ? ' is-in-stock' : ' is-out-of-stock'">
                             <span class="status-dot" aria-hidden="true"></span>
                             <span th:if="${product.stockQuantity > 0}">In stock</span>
                             <span th:unless="${product.stockQuantity > 0}">Out of stock</span>
                         </p>
-                        <a href="#contact" class="button button-card">Ask about this pack <span aria-hidden="true">&rarr;</span></a>
-                    </div>
-                </article>
-                <article class="product-card">
-                    <div class="product-image">
-                        <img
-                            src="/images/maelowo%20800g.png"
-                            alt="MaeLowo 800g pack shown as a temporary image for the 1.6kg size"
-                            loading="lazy" decoding="async"
-                        >
-                    </div>
-                    <div class="product-info">
-                        <h3>MaeLowo 1.6kg</h3>
-                        <p class="product-description">Family-size pack, made for sharing.</p>
-                        <strong class="product-price">KSh <span>1,100.00</span></strong>
-                        <p class="image-note">Image shown is the 800g pack.</p>
-                        <p class="stock-status availability-on-request">
-                            <span class="status-dot" aria-hidden="true"></span>
-                            Availability on request
-                        </p>
-                        <a href="#contact" class="button button-card">Ask about this pack <span aria-hidden="true">&rarr;</span></a>
+                        <a class="button button-card" th:href="@{/products/{id}(id=${product.id})}">View product details <span aria-hidden="true">&rarr;</span></a>
                     </div>
                 </article>
                 <p class="empty-state" th:if="${#lists.isEmpty(products)}">
-                    Our next batch is on its way. Please check back soon.
+                    There are no active products in the catalogue right now. Please check back soon.
                 </p>
+            </div>
+            <div class="catalogue-link-wrap">
+                <a class="button button-primary" th:href="@{/shop}">Browse the full shop <span aria-hidden="true">&rarr;</span></a>
             </div>
         </div>
     </section>
 
     <section id="about" class="about-section" aria-labelledby="about-title">
         <div class="about-content">
-            <p class="eyebrow">A taste of home</p>
-            <h2 id="about-title">Good food brings us together.</h2>
+            <p class="eyebrow">Our story</p>
+            <h2 id="about-title">A social enterprise rooted in purpose.</h2>
             <p>
-                MaeLowo Foods is made for the everyday moments worth sharing.
-                We believe good food should feel at home on every table, from a quick
-                breakfast to a treat shared with family and friends.
+                MaeLowo Foods is a social enterprise under Jijenge Centre for Social Development,
+                based in Kisumu, Kenya. Our work brings food and community development together.
             </p>
-            <a href="#products" class="text-link">Get to know our products <span aria-hidden="true">&rarr;</span></a>
+            <a th:href="@{/shop}" class="text-link">Explore our current products <span aria-hidden="true">&rarr;</span></a>
         </div>
         <div class="about-mark" aria-hidden="true">
             <img src="/images/maelowo%20250g.png" alt="">
         </div>
     </section>
 
+    <section class="impact-preview section-wrap" aria-labelledby="impact-title">
+        <div>
+            <p class="eyebrow">Our community work</p>
+            <h2 id="impact-title" class="section-title">Business with a community purpose.</h2>
+            <p class="section-intro">
+                MaeLowo Foods supports Jijenge Centre for Social Development's work in education,
+                mentorship, girls' sports, and digital safety.
+            </p>
+        </div>
+        <a class="text-link" th:href="@{/#about}">Read our story <span aria-hidden="true">&rarr;</span></a>
+    </section>
+
     <section id="contact" class="contact-section section-wrap" aria-labelledby="contact-title">
         <div class="contact-card">
             <div>
-                <p class="eyebrow">Ready for a taste?</p>
-                <h2 id="contact-title" class="section-title">Bring home some goodness.</h2>
-                <p class="section-intro">Browse our packs and find your new everyday favourite.</p>
+                <p class="eyebrow">Kisumu, Kenya</p>
+                <h2 id="contact-title" class="section-title">Get in touch with MaeLowo Foods.</h2>
+                <p class="section-intro">Pickup point: Tom Mboya Estate, Kisumu. Postal address: 1213, Kisumu, Kenya.</p>
+                <a class="contact-phone" href="tel:+254112370008">Call: 011 237 0008</a>
+                <a class="contact-phone" href="https://wa.me/254112370008" target="_blank" rel="noopener noreferrer">WhatsApp: 011 237 0008</a>
             </div>
-            <a href="#products" class="button button-light">Explore the shop <span aria-hidden="true">&rarr;</span></a>
+            <a th:href="@{/shop}" class="button button-light">Explore the shop <span aria-hidden="true">&rarr;</span></a>
         </div>
     </section>
 </main>
@@ -147,7 +142,7 @@
         <img src="/images/MAELOWO%20logo.png" alt="MaeLowo Foods">
     </a>
     <p>&copy; 2026 MaeLowo Foods. All rights reserved.</p>
-    <p>Good food <span aria-hidden="true">&bull;</span> Made for sharing</p>
+    <p>From Soil to Your Table.</p>
 </footer>
 </body>
 </html>
