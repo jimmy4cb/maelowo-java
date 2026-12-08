@@ -57,6 +57,13 @@ public class ProductImageStorage {
         }
         try (var input = image.getInputStream()) {
             Files.copy(input, destination);
+        } catch (IOException ex) {
+            try {
+                Files.deleteIfExists(destination);
+            } catch (IOException cleanupException) {
+                ex.addSuppressed(cleanupException);
+            }
+            throw ex;
         }
         return PUBLIC_PATH + filename;
     }
