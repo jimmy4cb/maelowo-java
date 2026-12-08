@@ -24,6 +24,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -33,8 +34,10 @@ import java.util.stream.IntStream;
 public class ReportsService {
 
     private static final BigDecimal ZERO = BigDecimal.ZERO;
-    private static final DateTimeFormatter DAILY_LABEL = DateTimeFormatter.ofPattern("EEE, dd MMM");
-    private static final DateTimeFormatter MONTHLY_LABEL = DateTimeFormatter.ofPattern("MMM yyyy");
+    private static final DateTimeFormatter DAILY_LABEL =
+            DateTimeFormatter.ofPattern("EEE, dd MMM", Locale.ENGLISH);
+    private static final DateTimeFormatter MONTHLY_LABEL =
+            DateTimeFormatter.ofPattern("MMM yyyy", Locale.ENGLISH);
 
     private final PaymentRepository paymentRepository;
     private final CustomerOrderRepository orderRepository;
