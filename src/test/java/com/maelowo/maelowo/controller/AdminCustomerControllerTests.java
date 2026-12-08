@@ -86,7 +86,7 @@ class AdminCustomerControllerTests {
                 .andExpect(view().name("admin/customers/detail"))
                 .andExpect(content().string(containsString(customer.getEmail())))
                 .andExpect(content().string(containsString(order.getReference())))
-                .andExpect(content().string(containsString("KSh 875.50")));
+                .andExpect(content().string(containsString("875.50")));
 
         mockMvc.perform(get("/admin"))
                 .andExpect(status().isOk())

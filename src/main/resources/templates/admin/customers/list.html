@@ -47,7 +47,7 @@
                         <tr th:each="customer : ${customers}">
                             <td>
                                 <a class="admin-customer-identity" th:href="@{/admin/customers/{id}(id=${customer.id})}">
-                                    <span class="admin-customer-avatar" aria-hidden="true" th:text="${#strings.substring(customer.fullName, 0, 1).toUpperCase()}">C</span>
+                                    <span class="admin-customer-avatar" aria-hidden="true" th:text="${#strings.isEmpty(customer.fullName) ? 'C' : #strings.substring(customer.fullName, 0, 1).toUpperCase()}">C</span>
                                     <span class="admin-order-customer">
                                         <strong th:text="${customer.fullName}">Customer name</strong>
                                         <small th:text="${customer.email != null and !#strings.isEmpty(customer.email) ? customer.email : 'No email provided'}">customer@example.com</small>
