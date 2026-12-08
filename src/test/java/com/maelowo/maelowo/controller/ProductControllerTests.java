@@ -1,7 +1,7 @@
 package com.maelowo.maelowo.controller;
 
-import com.maelowo.maelowo.entity.Product;
 import com.maelowo.maelowo.entity.Category;
+import com.maelowo.maelowo.entity.Product;
 import com.maelowo.maelowo.repository.CategoryRepository;
 import com.maelowo.maelowo.repository.ProductRepository;
 import org.junit.jupiter.api.Test;
@@ -16,9 +16,12 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.util.UUID;
 
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -63,6 +66,10 @@ class ProductControllerTests {
 
         mockMvc.perform(get("/api/products/{id}", product.getId()))
                 .andExpect(status().isNotFound());
+
+        mockMvc.perform(get("/api/products"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(not(containsString(product.getName()))));
     }
 
     @Test
@@ -79,6 +86,23 @@ class ProductControllerTests {
                                 }
                                 """))
                 .andExpect(status().is3xxRedirection());
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void validatesProductApiCreateRequests() throws Exception {
+        mockMvc.perform(post("/api/products")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "name": " ",
+                                  "price": 0,
+                                  "stockQuantity": -1,
+                                  "active": true
+                                }
+                                """))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
