@@ -1,0 +1,52 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MaeLowo Foods | Admin Dashboard</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="logo">MaeLowo Foods Admin</div>
+        <nav>
+            <a href="/">View Website</a>
+            <a href="/admin">Dashboard</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <h1>Admin Dashboard</h1>
+        <p>Welcome to the MaeLowo Foods management area.</p>
+
+        <section class="products">
+            <div class="product-card">
+                <h2>Products</h2>
+                <p>Manage your food products.</p>
+                <a href="/admin/products">Manage Products</a>
+            </div>
+
+            <div class="product-card">
+                <h2>Orders</h2>
+                <p>View and manage customer orders.</p>
+                <a href="/admin/orders">Manage Orders</a>
+            </div>
+
+            <div class="product-card">
+                <h2>Customers</h2>
+                <p>View your customers.</p>
+                <a href="/admin/customers">View Customers</a>
+            </div>
+
+            <div class="product-card">
+                <h2>Inventory</h2>
+                <p>Monitor your available stock.</p>
+                <a href="/admin/inventory">Manage Inventory</a>
+            </div>
+        </section>
+    </main>
+
+</body>
+</html>

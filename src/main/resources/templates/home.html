@@ -3,71 +3,62 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#064d35">
-    <meta name="description" content="Discover wholesome, locally sourced foods from MaeLowo Foods. Quality food, sustainable sourcing, and local goodness.">
-    <title>MaeLowo Foods | Quality Food, Local Goodness</title>
-    <link rel="stylesheet" th:href="@{/style.css}">
+    <meta name="theme-color" content="#245b36">
+    <meta name="description" content="Shop MaeLowo Foods peanut butter, made with care and packed for every day.">
+    <title>MaeLowo Foods | Good Food, Made for Sharing</title>
+    <link rel="stylesheet" href="/style.css" th:href="@{/style.css}">
 </head>
 <body>
+<div class="announcement-bar">Locally made goodness <span aria-hidden="true">&bull;</span> Made to share</div>
 <header class="site-header">
     <a class="brand" th:href="@{/}" aria-label="MaeLowo Foods home">
         <img src="/images/MAELOWO%20logo.png" alt="MaeLowo Foods">
     </a>
     <nav class="site-nav" aria-label="Main navigation">
         <a class="nav-link" th:href="@{/}">Home</a>
-        <a class="nav-link" href="#about">About Us</a>
-        <a class="nav-link" href="#products">Products</a>
+        <a class="nav-link" href="#about">Our story</a>
+        <a class="nav-link" href="#products">Shop</a>
         <a class="nav-link" href="#contact">Contact</a>
     </nav>
+    <a class="header-shop-link" href="#products">Shop now <span aria-hidden="true">&rarr;</span></a>
 </header>
 
 <main>
     <section class="hero" aria-labelledby="hero-title">
         <div class="hero-inner">
             <div class="hero-copy">
-                <p class="eyebrow">Good food. Grown close to home.</p>
-                <h1 id="hero-title">From soil to <span>your table.</span></h1>
+                <p class="eyebrow">A little goodness in every spoonful</p>
+                <h1 id="hero-title">Good food.<br><span>Made for sharing.</span></h1>
                 <p class="hero-description">
-                    Discover wholesome, naturally sourced foods while supporting local farmers
-                    and a more sustainable way of growing.
+                    Discover the rich, comforting taste of MaeLowo peanut butter.
+                    Thoughtfully made for breakfast, snack time, and everything in between.
                 </p>
-                <a href="#products" class="button button-primary">Explore our products <span aria-hidden="true">&rarr;</span></a>
-                <p class="hero-note">Locally sourced <span aria-hidden="true">&middot;</span> Carefully packed <span aria-hidden="true">&middot;</span> Made to share</p>
+                <a href="#products" class="button button-primary">Shop our products <span aria-hidden="true">&rarr;</span></a>
             </div>
             <div class="hero-art" aria-label="MaeLowo Foods peanut products" role="img">
                 <span class="art-sun"></span>
                 <span class="art-leaf art-leaf-one"></span>
                 <span class="art-leaf art-leaf-two"></span>
                 <img class="hero-pack hero-pack-back" src="/images/maelowo%20400g.png" alt="">
-                <img class="hero-pack hero-pack-front" src="/images/maelowo%20250g.png" alt="">
-                <span class="art-caption">A little goodness<br>in every handful</span>
+                <img class="hero-pack hero-pack-front" src="/images/maelowo%20800g.png" alt="">
+                <span class="art-caption">Smooth, rich<br>peanut goodness</span>
             </div>
         </div>
-        <div class="hero-bottom" aria-hidden="true"></div>
     </section>
 
-    <section id="about" class="about section-wrap" aria-labelledby="about-title">
-        <p class="eyebrow">Rooted in local goodness</p>
-        <h2 id="about-title" class="section-title">Welcome to MaeLowo Foods</h2>
-        <p class="section-intro">
-            We bring quality food closer to your family through thoughtful sourcing,
-            trusted local farmers, and a love for good food.
-        </p>
-        <div class="values" aria-label="Our values">
-            <div class="value-item"><span class="value-mark" aria-hidden="true">01</span><span>Quality ingredients</span></div>
-            <div class="value-item"><span class="value-mark" aria-hidden="true">02</span><span>Local partnerships</span></div>
-            <div class="value-item"><span class="value-mark" aria-hidden="true">03</span><span>Sustainable choices</span></div>
-        </div>
+    <section class="benefits" aria-label="Why choose MaeLowo Foods">
+        <div><span class="benefit-icon" aria-hidden="true">&#10003;</span><span>Made with care</span></div>
+        <div><span class="benefit-icon" aria-hidden="true">&#10003;</span><span>Rich peanut taste</span></div>
+        <div><span class="benefit-icon" aria-hidden="true">&#10003;</span><span>Goodness for every day</span></div>
+        <div><span class="benefit-icon" aria-hidden="true">&#10003;</span><span>Packed for sharing</span></div>
     </section>
 
     <section id="products" class="products-section" aria-labelledby="products-title">
         <div class="section-wrap">
             <div class="section-heading">
-                <div>
-                    <p class="eyebrow">Fresh from our community</p>
-                    <h2 id="products-title" class="section-title">Goodness for every day</h2>
-                </div>
-                <p class="section-intro">Explore our range of quality, locally sourced products.</p>
+                <p class="eyebrow">Find your favourite</p>
+                <h2 id="products-title" class="section-title">Goodness in every size</h2>
+                <p class="section-intro">Choose the pack that fits your table.</p>
             </div>
 
             <div class="product-container">
@@ -77,7 +68,7 @@
                             th:if="${product.imageUrl != null and !#strings.isEmpty(product.imageUrl)}"
                             th:src="@{${product.imageUrl}}"
                             th:alt="${product.name}"
-                            loading="lazy"
+                            loading="lazy" decoding="async"
                         >
                         <span
                             class="image-fallback"
@@ -93,7 +84,7 @@
                             <span th:if="${product.stockQuantity > 0}">In stock</span>
                             <span th:unless="${product.stockQuantity > 0}">Out of stock</span>
                         </p>
-                        <a href="#contact" class="button button-card">Ask about this product <span aria-hidden="true">&rarr;</span></a>
+                        <a href="#contact" class="button button-card">Ask about this pack <span aria-hidden="true">&rarr;</span></a>
                     </div>
                 </article>
                 <article class="product-card">
@@ -101,7 +92,7 @@
                         <img
                             src="/images/maelowo%20800g.png"
                             alt="MaeLowo 800g pack shown as a temporary image for the 1.6kg size"
-                            loading="lazy"
+                            loading="lazy" decoding="async"
                         >
                     </div>
                     <div class="product-info">
@@ -113,32 +104,50 @@
                             <span class="status-dot" aria-hidden="true"></span>
                             Availability on request
                         </p>
-                        <a href="#contact" class="button button-card">Ask about this product <span aria-hidden="true">&rarr;</span></a>
+                        <a href="#contact" class="button button-card">Ask about this pack <span aria-hidden="true">&rarr;</span></a>
                     </div>
                 </article>
                 <p class="empty-state" th:if="${#lists.isEmpty(products)}">
-                    Our next harvest is on its way. Please check back soon.
+                    Our next batch is on its way. Please check back soon.
                 </p>
             </div>
+        </div>
+    </section>
+
+    <section id="about" class="about-section" aria-labelledby="about-title">
+        <div class="about-content">
+            <p class="eyebrow">A taste of home</p>
+            <h2 id="about-title">Good food brings us together.</h2>
+            <p>
+                MaeLowo Foods is made for the everyday moments worth sharing.
+                We believe good food should feel at home on every table, from a quick
+                breakfast to a treat shared with family and friends.
+            </p>
+            <a href="#products" class="text-link">Get to know our products <span aria-hidden="true">&rarr;</span></a>
+        </div>
+        <div class="about-mark" aria-hidden="true">
+            <img src="/images/maelowo%20250g.png" alt="">
         </div>
     </section>
 
     <section id="contact" class="contact-section section-wrap" aria-labelledby="contact-title">
         <div class="contact-card">
             <div>
-                <p class="eyebrow">We'd love to hear from you</p>
-                <h2 id="contact-title" class="section-title">Let's talk good food.</h2>
-                <p class="section-intro">Questions about our products or sourcing? Get in touch and say hello.</p>
+                <p class="eyebrow">Ready for a taste?</p>
+                <h2 id="contact-title" class="section-title">Bring home some goodness.</h2>
+                <p class="section-intro">Browse our packs and find your new everyday favourite.</p>
             </div>
-            <a href="#products" class="button button-light">Browse products <span aria-hidden="true">&rarr;</span></a>
+            <a href="#products" class="button button-light">Explore the shop <span aria-hidden="true">&rarr;</span></a>
         </div>
     </section>
 </main>
 
 <footer class="site-footer">
-    <a class="footer-brand" th:href="@{/}">MaeLowo Foods</a>
+    <a class="footer-brand" th:href="@{/}">
+        <img src="/images/MAELOWO%20logo.png" alt="MaeLowo Foods">
+    </a>
     <p>&copy; 2026 MaeLowo Foods. All rights reserved.</p>
-    <p>Quality food <span aria-hidden="true">&middot;</span> Sustainable sourcing <span aria-hidden="true">&middot;</span> Local goodness</p>
+    <p>Good food <span aria-hidden="true">&bull;</span> Made for sharing</p>
 </footer>
 </body>
 </html>

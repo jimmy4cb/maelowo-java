@@ -751,3 +751,583 @@ a:focus-visible {
         transition-duration: .01ms !important;
     }
 }
+
+:root {
+    --forest: #245b36;
+    --forest-deep: #193d27;
+    --leaf: #36794d;
+    --lime: #e7efdc;
+    --gold: #d99a32;
+    --cream: #f5f8f2;
+    --ink: #263328;
+    --muted: #6b756d;
+    --content-width: 1180px;
+}
+
+body {
+    color: var(--ink);
+    font-family: "DM Sans", "Segoe UI", Arial, sans-serif;
+}
+
+.announcement-bar {
+    padding: 9px 16px;
+    background: var(--forest);
+    color: var(--white);
+    font-size: .78rem;
+    font-weight: 600;
+    letter-spacing: .025em;
+    text-align: center;
+}
+
+.announcement-bar span {
+    padding: 0 7px;
+    color: var(--gold);
+}
+
+.site-header {
+    position: relative;
+    min-height: 82px;
+    padding: 12px max(6vw, calc((100vw - var(--content-width)) / 2));
+    border-bottom: 1px solid #eeeeea;
+    background: var(--white);
+    color: var(--ink);
+}
+
+.brand img {
+    width: 150px;
+    max-height: 58px;
+}
+
+.site-nav {
+    gap: clamp(18px, 3vw, 34px);
+}
+
+.nav-link {
+    color: #36493a;
+    font-size: .87rem;
+    font-weight: 650;
+}
+
+.nav-link:hover {
+    color: #ed6a16;
+}
+
+.header-shop-link {
+    display: inline-flex;
+    min-height: 42px;
+    align-items: center;
+    gap: 10px;
+    padding: 0 18px;
+    border-radius: 5px;
+    background: var(--forest);
+    color: var(--white);
+    font-size: .84rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color .2s ease, transform .2s ease;
+}
+
+.header-shop-link:hover {
+    transform: translateY(-1px);
+    background: var(--forest-deep);
+}
+
+.hero {
+    background:
+        radial-gradient(ellipse at 82% 50%, rgba(217, 154, 50, .17), transparent 31%),
+        linear-gradient(110deg, #102d1b, #245b36 67%, #36794d);
+}
+
+.hero-inner {
+    width: min(var(--content-width), 86%);
+    min-height: 540px;
+    grid-template-columns: 1fr 1fr;
+    gap: 42px;
+    padding: 58px 0;
+}
+
+.hero-copy {
+    max-width: 590px;
+}
+
+.hero-copy .eyebrow {
+    color: #edb75f;
+}
+
+.hero h1 {
+    color: var(--white);
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: clamp(3.2rem, 6vw, 5rem);
+    font-weight: 700;
+    letter-spacing: -.045em;
+    line-height: 1.08;
+}
+
+.hero h1 span {
+    color: #f3c874;
+}
+
+.hero-description {
+    max-width: 480px;
+    color: rgba(255, 255, 255, .82);
+    font-size: 1rem;
+    line-height: 1.8;
+}
+
+.button-primary {
+    min-height: 50px;
+    padding: 0 25px;
+    border-radius: 5px;
+    background: var(--gold);
+    box-shadow: none;
+    color: #17291c;
+}
+
+.button-primary:hover {
+    background: #f0b84e;
+}
+
+.hero-art {
+    min-height: 380px;
+    border: 1px solid rgba(255, 255, 255, .14);
+    border-radius: 22px;
+    background:
+        radial-gradient(circle at 50% 45%, rgba(255, 255, 255, .98), rgba(250, 248, 237, .95) 58%, rgba(231, 239, 220, .92));
+    box-shadow: 0 24px 70px rgba(6, 25, 13, .22);
+}
+
+.art-sun {
+    z-index: -1;
+    width: min(27vw, 300px);
+    border: 0;
+    background: radial-gradient(circle at 35% 35%, #fff8cc, #d6e8ac 68%, #abc987);
+    box-shadow: 0 15px 42px rgba(46, 91, 48, .12);
+}
+
+.hero-pack {
+    bottom: auto;
+    width: 77%;
+    height: auto;
+    max-height: 290px;
+    border-radius: 10px;
+    filter: drop-shadow(0 16px 14px rgba(27, 55, 33, .16));
+}
+
+.hero-pack-back {
+    top: 27px;
+    right: -3%;
+    width: 69%;
+    transform: rotate(4deg);
+}
+
+.hero-pack-front {
+    bottom: 20px;
+    left: -3%;
+    transform: rotate(-4deg);
+}
+
+.art-leaf {
+    z-index: 0;
+    opacity: .7;
+}
+
+.art-caption {
+    z-index: 1;
+    right: -18px;
+    bottom: 15px;
+    padding: 11px 16px;
+    border-radius: 7px;
+    font-size: .76rem;
+}
+
+.benefits {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    padding: 30px max(6vw, calc((100vw - var(--content-width)) / 2));
+    background: var(--cream);
+}
+
+.benefits div {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 11px;
+    color: #36493a;
+    font-size: .86rem;
+    font-weight: 650;
+}
+
+.benefit-icon {
+    display: inline-grid;
+    width: 27px;
+    height: 27px;
+    flex: 0 0 27px;
+    place-items: center;
+    border-radius: 50%;
+    background: #e0ecd9;
+    color: var(--forest);
+    font-size: .78rem;
+    font-weight: 800;
+}
+
+.products-section {
+    padding: 76px 0 82px;
+    background: var(--white);
+}
+
+.section-heading {
+    display: block;
+    margin-bottom: 38px;
+    text-align: center;
+}
+
+.section-heading .eyebrow {
+    margin-bottom: 10px;
+}
+
+.section-title,
+.section-heading h2 {
+    color: var(--forest);
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: clamp(2rem, 4vw, 2.6rem);
+    font-weight: 700;
+    letter-spacing: -.025em;
+}
+
+.section-heading .section-intro {
+    max-width: none;
+    margin: 10px 0 0;
+    color: var(--muted);
+}
+
+.product-container {
+    grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+    gap: 24px;
+}
+
+.product-card {
+    border: 1px solid #eeeeea;
+    border-radius: 10px;
+    box-shadow: 0 6px 22px rgba(24, 50, 29, .045);
+}
+
+.product-card:hover {
+    box-shadow: 0 12px 30px rgba(24, 50, 29, .11);
+}
+
+.product-image {
+    min-height: 225px;
+    margin: 12px 12px 0;
+    border-radius: 7px;
+    background:
+        radial-gradient(ellipse at center, #fff 20%, transparent 70%),
+        #f5f8f2;
+}
+
+.product-image img {
+    height: 198px;
+    max-width: 90%;
+}
+
+.product-info {
+    padding: 20px;
+}
+
+.product-card h3 {
+    font-size: 1.15rem;
+}
+
+.product-price {
+    color: #b87916;
+}
+
+.button-card {
+    border-radius: 5px;
+    color: var(--forest);
+}
+
+.button-card:hover {
+    background: var(--cream);
+}
+
+.about-section {
+    display: grid;
+    min-height: 330px;
+    grid-template-columns: 1.1fr .9fr;
+    align-items: center;
+    gap: 40px;
+    padding: 68px max(8vw, calc((100vw - 1060px) / 2));
+    background: var(--cream);
+}
+
+.about-content {
+    max-width: 620px;
+}
+
+.about-content h2 {
+    color: var(--forest);
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: clamp(2rem, 4vw, 2.7rem);
+    font-weight: 700;
+    line-height: 1.15;
+}
+
+.about-content > p:not(.eyebrow) {
+    margin-top: 16px;
+    color: var(--muted);
+    line-height: 1.85;
+}
+
+.text-link {
+    display: inline-flex;
+    gap: 9px;
+    margin-top: 20px;
+    color: var(--forest);
+    font-size: .88rem;
+    font-weight: 750;
+}
+
+.about-mark {
+    display: grid;
+    min-height: 230px;
+    place-items: center;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.about-mark img {
+    width: min(76%, 310px);
+    max-height: 220px;
+    object-fit: contain;
+}
+
+.contact-section {
+    padding-top: 65px;
+    padding-bottom: 65px;
+}
+
+.contact-card {
+    border-radius: 10px;
+    background:
+        radial-gradient(ellipse at 90% 15%, rgba(217, 154, 50, .16), transparent 40%),
+        var(--forest);
+}
+
+.contact-card .eyebrow {
+    color: #f3c874;
+}
+
+.button-light {
+    border-radius: 5px;
+}
+
+.site-footer {
+    min-height: 100px;
+    padding: 22px max(6vw, calc((100vw - var(--content-width)) / 2));
+    background: var(--forest-deep);
+    font-size: .78rem;
+}
+
+.footer-brand img {
+    display: block;
+    width: 125px;
+    max-height: 55px;
+    object-fit: contain;
+}
+
+.footer-brand {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 10px;
+    border-radius: 5px;
+    background: var(--white);
+}
+
+@media (max-width: 850px) {
+    .site-header {
+        flex-wrap: wrap;
+    }
+
+    .hero-inner {
+        min-height: 465px;
+        grid-template-columns: 1fr .9fr;
+        gap: 22px;
+    }
+
+    .hero-art {
+        min-height: 300px;
+    }
+
+    .hero-pack {
+        max-height: 215px;
+    }
+
+    .benefits {
+        grid-template-columns: repeat(2, 1fr);
+        padding-right: 7%;
+        padding-left: 7%;
+    }
+
+    .about-section {
+        padding-right: 7%;
+        padding-left: 7%;
+    }
+}
+
+@media (max-width: 600px) {
+    .site-header {
+        flex-direction: row;
+        justify-content: space-between;
+        gap: 8px 14px;
+        padding: 12px 5%;
+    }
+
+    .brand img {
+        width: 118px;
+        max-height: 46px;
+    }
+
+    .site-nav {
+        order: 3;
+        justify-content: space-between;
+        gap: 10px;
+        width: 100%;
+    }
+
+    .nav-link {
+        font-size: .75rem;
+    }
+
+    .header-shop-link {
+        min-height: 37px;
+        padding: 0 12px;
+        font-size: .75rem;
+    }
+
+    .hero-inner {
+        width: 88%;
+        grid-template-columns: 1fr;
+        gap: 26px;
+        padding: 48px 0 38px;
+    }
+
+    .hero-copy {
+        text-align: center;
+    }
+
+    .hero h1 {
+        font-size: clamp(2.9rem, 12vw, 4rem);
+    }
+
+    .hero-description {
+        margin: 17px auto 22px;
+        font-size: .94rem;
+    }
+
+    .hero-art {
+        min-height: 275px;
+        width: min(100%, 410px);
+        margin: 0 auto;
+    }
+
+    .hero-pack {
+        max-height: 210px;
+    }
+
+    .hero-pack-back {
+        right: 0;
+    }
+
+    .hero-pack-front {
+        left: 0;
+    }
+
+    .art-caption {
+        right: -5px;
+        bottom: 9px;
+    }
+
+    .benefits {
+        gap: 15px 8px;
+        padding: 22px 5%;
+    }
+
+    .benefits div {
+        justify-content: flex-start;
+        gap: 7px;
+        font-size: .72rem;
+    }
+
+    .benefit-icon {
+        width: 23px;
+        height: 23px;
+        flex-basis: 23px;
+    }
+
+    .products-section {
+        padding: 54px 0;
+    }
+
+    .section-heading {
+        margin-bottom: 25px;
+    }
+
+    .product-container {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .product-card {
+        display: grid;
+        grid-template-columns: 118px minmax(0, 1fr);
+    }
+
+    .product-image {
+        min-height: 0;
+        margin: 10px 0 10px 10px;
+    }
+
+    .product-image img {
+        height: 150px;
+        max-width: 94%;
+    }
+
+    .product-info {
+        padding: 14px 12px;
+    }
+
+    .product-description {
+        min-height: 0;
+        font-size: .8rem;
+    }
+
+    .product-price {
+        font-size: 1.05rem;
+    }
+
+    .about-section {
+        grid-template-columns: 1fr;
+        gap: 25px;
+        padding: 50px 6%;
+        text-align: center;
+    }
+
+    .about-mark {
+        min-height: 190px;
+    }
+
+    .about-mark img {
+        max-height: 180px;
+    }
+
+    .contact-section {
+        padding-top: 42px;
+        padding-bottom: 42px;
+    }
+
+    .contact-card {
+        padding: 25px 22px;
+    }
+}
