@@ -1,52 +1,162 @@
-
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MaeLowo Foods | Admin Dashboard</title>
-    <link rel="stylesheet" href="/style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#193d27">
+    <title>Admin Dashboard | MaeLowo Foods</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
 </head>
-<body>
+<body class="admin-page">
+<div class="admin-shell">
+    <aside class="admin-sidebar" aria-label="Administration">
+        <a class="admin-brand" th:href="@{/admin}" aria-label="MaeLowo Foods admin dashboard">
+            <img src="/images/MAELOWO%20logo.png" alt="MaeLowo Foods">
+            <span>ADMINISTRATION</span>
+        </a>
 
-    <header class="navbar">
-        <div class="logo">MaeLowo Foods Admin</div>
-        <nav>
-            <a href="/">View Website</a>
-            <a href="/admin">Dashboard</a>
+        <nav class="admin-nav" aria-label="Admin navigation">
+            <p class="admin-nav-label">WORKSPACE</p>
+            <a class="admin-nav-link is-active" th:href="@{/admin}" aria-current="page"><span class="admin-nav-mark">01</span>Dashboard</a>
+            <a class="admin-nav-link" th:href="@{/admin/products}"><span class="admin-nav-mark">02</span>Products</a>
+            <a class="admin-nav-link" th:href="@{/admin/categories}"><span class="admin-nav-mark">03</span>Categories</a>
+            <a class="admin-nav-link" th:href="@{/admin/orders}"><span class="admin-nav-mark">04</span>Orders</a>
+            <a class="admin-nav-link" th:href="@{/admin/customers}"><span class="admin-nav-mark">05</span>Customers</a>
+            <a class="admin-nav-link" th:href="@{/admin/inventory}"><span class="admin-nav-mark">06</span>Inventory</a>
+            <a class="admin-nav-link" th:href="@{/admin/payments}"><span class="admin-nav-mark">07</span>Payments</a>
+            <a class="admin-nav-link" th:href="@{/admin/reports}"><span class="admin-nav-mark">08</span>Reports</a>
+
+            <p class="admin-nav-label admin-nav-label-spaced">PREFERENCES</p>
+            <a class="admin-nav-link" th:href="@{/admin/settings}"><span class="admin-nav-mark">09</span>Admin Settings</a>
         </nav>
-    </header>
 
-    <main class="container">
-        <h1>Admin Dashboard</h1>
-        <p>Welcome to the MaeLowo Foods management area.</p>
-
-        <section class="products">
-            <div class="product-card">
-                <h2>Products</h2>
-                <p>Manage your food products.</p>
-                <a href="/admin/products">Manage Products</a>
+        <div class="admin-sidebar-bottom">
+            <div class="admin-sidebar-note">
+                <span class="admin-status-dot" aria-hidden="true"></span>
+                <span>Store workspace</span>
             </div>
+            <form th:action="@{/logout}" method="post">
+                <button class="admin-logout" type="submit"><span aria-hidden="true">&rarr;</span> Logout</button>
+            </form>
+        </div>
+    </aside>
 
-            <div class="product-card">
-                <h2>Orders</h2>
-                <p>View and manage customer orders.</p>
-                <a href="/admin/orders">Manage Orders</a>
+    <main class="admin-main">
+        <header class="admin-topbar">
+            <div class="admin-breadcrumb"><span>MaeLowo Foods</span><span aria-hidden="true">/</span><strong>Dashboard</strong></div>
+            <div class="admin-topbar-actions">
+                <a class="admin-store-link" th:href="@{/}" target="_blank" rel="noopener">View storefront <span aria-hidden="true">&nearr;</span></a>
+                <div class="admin-avatar" aria-label="Administrator">M</div>
             </div>
+        </header>
 
-            <div class="product-card">
-                <h2>Customers</h2>
-                <p>View your customers.</p>
-                <a href="/admin/customers">View Customers</a>
-            </div>
+        <div class="admin-content">
+            <section class="admin-welcome" aria-labelledby="dashboard-title">
+                <div>
+                    <p class="admin-eyebrow">OVERVIEW</p>
+                    <h1 id="dashboard-title">Good day, Administrator</h1>
+                    <p class="admin-welcome-copy">Here’s what’s happening with your store.</p>
+                </div>
+                <a class="admin-primary-button" th:href="@{/admin/products}"><span aria-hidden="true">+</span> Add a product</a>
+            </section>
 
-            <div class="product-card">
-                <h2>Inventory</h2>
-                <p>Monitor your available stock.</p>
-                <a href="/admin/inventory">Manage Inventory</a>
-            </div>
-        </section>
+            <section class="admin-metrics" aria-label="Store overview">
+                <article class="admin-metric-card">
+                    <div class="admin-metric-top"><span>Total products</span><span class="admin-metric-icon">PR</span></div>
+                    <p class="admin-metric-value" th:text="${totalProducts}">0</p>
+                    <p class="admin-metric-foot">Products currently in your catalogue</p>
+                </article>
+                <article class="admin-metric-card">
+                    <div class="admin-metric-top"><span>Total orders</span><span class="admin-metric-icon">OR</span></div>
+                    <p class="admin-metric-value admin-metric-unavailable">&mdash;</p>
+                    <p class="admin-metric-foot">Order records are not connected yet</p>
+                </article>
+                <article class="admin-metric-card">
+                    <div class="admin-metric-top"><span>Total customers</span><span class="admin-metric-icon">CU</span></div>
+                    <p class="admin-metric-value admin-metric-unavailable">&mdash;</p>
+                    <p class="admin-metric-foot">Customer records are not connected yet</p>
+                </article>
+                <article class="admin-metric-card admin-metric-highlight">
+                    <div class="admin-metric-top"><span>Total revenue</span><span class="admin-metric-icon">KSh</span></div>
+                    <p class="admin-metric-value admin-metric-unavailable">&mdash;</p>
+                    <p class="admin-metric-foot">Available when order and payment data is added</p>
+                </article>
+                <article class="admin-metric-card">
+                    <div class="admin-metric-top"><span>Pending orders</span><span class="admin-metric-icon">PE</span></div>
+                    <p class="admin-metric-value admin-metric-unavailable">&mdash;</p>
+                    <p class="admin-metric-foot">Order records are not connected yet</p>
+                </article>
+                <article class="admin-metric-card">
+                    <div class="admin-metric-top"><span>Low stock products</span><span class="admin-metric-icon">ST</span></div>
+                    <p class="admin-metric-value admin-metric-unavailable">&mdash;</p>
+                    <p class="admin-metric-foot">Inventory alerts will appear here</p>
+                </article>
+            </section>
+
+            <section class="admin-dashboard-grid" aria-label="Store activity">
+                <article class="admin-panel admin-panel-wide">
+                    <div class="admin-panel-heading">
+                        <div><p class="admin-eyebrow">PERFORMANCE</p><h2>Sales overview</h2></div>
+                        <span class="admin-panel-period">Sales data pending</span>
+                    </div>
+                    <div class="admin-empty-chart" role="status">
+                        <span class="admin-chart-mark" aria-hidden="true">↗</span>
+                        <strong>Your sales story starts here</strong>
+                        <p>Sales trends will appear once order and payment records are available.</p>
+                    </div>
+                </article>
+
+                <article class="admin-panel">
+                    <div class="admin-panel-heading">
+                        <div><p class="admin-eyebrow">LATEST</p><h2>Recent orders</h2></div>
+                        <a class="admin-panel-link" th:href="@{/admin/orders}">View all <span aria-hidden="true">&rarr;</span></a>
+                    </div>
+                    <div class="admin-empty-state">
+                        <span class="admin-empty-icon" aria-hidden="true">OR</span>
+                        <p>Order activity will show here when order management is connected.</p>
+                    </div>
+                </article>
+
+                <article class="admin-panel">
+                    <div class="admin-panel-heading">
+                        <div><p class="admin-eyebrow">CATALOGUE</p><h2>Best-selling products</h2></div>
+                        <a class="admin-panel-link" th:href="@{/admin/products}">Products <span aria-hidden="true">&rarr;</span></a>
+                    </div>
+                    <div class="admin-empty-state">
+                        <span class="admin-empty-icon" aria-hidden="true">PR</span>
+                        <p>Best sellers will be based on completed order data.</p>
+                    </div>
+                </article>
+
+                <article class="admin-panel">
+                    <div class="admin-panel-heading">
+                        <div><p class="admin-eyebrow">INVENTORY</p><h2>Low stock alerts</h2></div>
+                        <a class="admin-panel-link" th:href="@{/admin/inventory}">Inventory <span aria-hidden="true">&rarr;</span></a>
+                    </div>
+                    <div class="admin-empty-state">
+                        <span class="admin-empty-icon" aria-hidden="true">ST</span>
+                        <p>Stock alerts will appear when inventory thresholds are configured.</p>
+                    </div>
+                </article>
+
+                <article class="admin-panel">
+                    <div class="admin-panel-heading">
+                        <div><p class="admin-eyebrow">COMMUNITY</p><h2>Customer activity</h2></div>
+                        <a class="admin-panel-link" th:href="@{/admin/customers}">Customers <span aria-hidden="true">&rarr;</span></a>
+                    </div>
+                    <div class="admin-empty-state">
+                        <span class="admin-empty-icon" aria-hidden="true">CU</span>
+                        <p>New customer activity will appear when customer records are available.</p>
+                    </div>
+                </article>
+            </section>
+
+            <footer class="admin-footer">
+                <span>&copy; 2026 MaeLowo Foods</span>
+                <span>Good food <span aria-hidden="true">&bull;</span> Made for sharing</span>
+            </footer>
+        </div>
     </main>
-
+</div>
 </body>
 </html>

@@ -1,14 +1,23 @@
 
-package YOUR_PACKAGE_NAME.controller;
+package com.maelowo.maelowo.controller;
 
+import com.maelowo.maelowo.service.ProductService;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
 @Controller
 public class AdminController {
 
+    private final ProductService productService;
+
+    public AdminController(ProductService productService) {
+        this.productService = productService;
+    }
+
     @GetMapping("/admin")
-    public String adminDashboard() {
+    public String adminDashboard(Model model) {
+        model.addAttribute("totalProducts", productService.getAllProducts().size());
         return "admin";
     }
 }
