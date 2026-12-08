@@ -35,6 +35,10 @@ public class ProductService {
         return productRepository.findById(id);
     }
 
+    public Optional<Product> getActiveProductById(Long id) {
+        return productRepository.findByIdAndActiveTrue(id);
+    }
+
     public List<Product> searchProducts(String name) {
         return productRepository.findByNameContainingIgnoreCase(name);
     }

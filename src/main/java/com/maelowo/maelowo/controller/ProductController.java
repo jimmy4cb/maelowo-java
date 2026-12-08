@@ -2,6 +2,7 @@
 package com.maelowo.maelowo.controller;
 
 import com.maelowo.maelowo.entity.Product;
+import com.maelowo.maelowo.dto.ProductResponse;
 import com.maelowo.maelowo.service.ProductService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -21,30 +22,29 @@ public class ProductController {
         this.productService = productService;
     }
 
-    // Get all active products
     @GetMapping
-    public List<Product> getAllProducts() {
-        return productService.getActiveProducts();
+    public List<ProductResponse> getAllProducts() {
+        return productService.getActiveProducts().stream()
+                .map(ProductResponse::from)
+                .toList();
     }
 
-    // Get one product by ID
     @GetMapping("/{id}")
-    public Product getProductById(@PathVariable Long id) {
-        return productService.getProductById(id)
+    public ProductResponse getProductById(@PathVariable Long id) {
+        Product product = productService.getActiveProductById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("Product not found"));
+                        new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found."));
+        return ProductResponse.from(product);
     }
 
-    // Add a new product
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Product addProduct(@Valid @RequestBody Product product) {
-        return productService.saveProduct(product);
+    public ProductResponse addProduct(@Valid @RequestBody Product product) {
+        return ProductResponse.from(productService.saveProduct(product));
     }
 
-    // Update an existing product
     @PutMapping("/{id}")
-    public Product updateProduct(
+    public ProductResponse updateProduct(
             @PathVariable Long id,
             @RequestBody Product product) {
 
@@ -59,7 +59,7 @@ public class ProductController {
         existingProduct.setActive(product.isActive());
 
         try {
-            return productService.saveProduct(existingProduct);
+            return ProductResponse.from(productService.saveProduct(existingProduct));
         } catch (ObjectOptimisticLockingFailureException ex) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT, "The product changed in another session. Reload it and retry.", ex);

@@ -2,6 +2,7 @@
 package com.maelowo.maelowo.repository;
 
 import com.maelowo.maelowo.entity.Product;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -13,7 +14,11 @@ import java.util.Optional;
 @Repository
 public interface ProductRepository extends JpaRepository<Product, Long> {
 
+    @EntityGraph(attributePaths = "category")
     List<Product> findByActiveTrue();
+
+    @EntityGraph(attributePaths = "category")
+    Optional<Product> findByIdAndActiveTrue(Long id);
 
     List<Product> findByNameContainingIgnoreCase(String name);
 
