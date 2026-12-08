@@ -3259,3 +3259,107 @@ body {
         grid-template-columns: 1fr;
     }
 }
+
+.admin-customer-table {
+    min-width: 820px;
+}
+
+.admin-customer-identity {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.admin-customer-identity:hover .admin-order-customer strong {
+    color: #a76d16;
+}
+
+.admin-customer-avatar {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    place-items: center;
+    border-radius: 50%;
+    background: #edf3e9;
+    color: #456a49;
+    font-size: .75rem;
+    font-weight: 800;
+}
+
+.admin-customer-order-count {
+    display: inline-grid;
+    min-width: 27px;
+    height: 25px;
+    place-items: center;
+    padding: 0 7px;
+    border-radius: 7px;
+    background: #f0f4ed;
+    color: #52714f;
+    font-size: .68rem;
+    font-weight: 750;
+}
+
+.admin-customer-detail-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(240px, .75fr);
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.admin-customer-profile-panel {
+    min-height: 0;
+    padding: 0;
+}
+
+.admin-customer-profile-panel > .admin-eyebrow,
+.admin-customer-profile-panel > .admin-customer-total-orders,
+.admin-customer-profile-panel > .admin-muted,
+.admin-customer-profile-panel > .admin-panel-link {
+    margin-right: 20px;
+    margin-left: 20px;
+}
+
+.admin-customer-profile-panel > .admin-eyebrow {
+    margin-top: 19px;
+    margin-bottom: 3px;
+}
+
+.admin-customer-total-orders {
+    color: #203d29;
+    font-size: 2rem;
+    font-weight: 790;
+    letter-spacing: -.055em;
+    line-height: 1.2;
+}
+
+.admin-customer-profile-panel > .admin-muted {
+    margin-top: 2px;
+}
+
+.admin-customer-profile-panel > .admin-panel-link {
+    display: inline-flex;
+    margin-top: 15px;
+    margin-bottom: 18px;
+}
+
+.admin-customer-history-panel {
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+}
+
+.admin-recent-customer-date {
+    flex: 0 0 auto;
+    color: #89948b;
+    font-size: .62rem;
+    white-space: nowrap;
+}
+
+@media (max-width: 850px) {
+    .admin-customer-detail-grid {
+        grid-template-columns: 1fr;
+    }
+}

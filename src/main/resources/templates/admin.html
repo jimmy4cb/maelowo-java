@@ -37,8 +37,8 @@
                 </article>
                 <article class="admin-metric-card">
                     <div class="admin-metric-top"><span>Total customers</span><span class="admin-metric-icon">CU</span></div>
-                    <p class="admin-metric-value admin-metric-unavailable">&mdash;</p>
-                    <p class="admin-metric-foot">Customer records are not connected yet</p>
+                    <p class="admin-metric-value" th:text="${totalCustomers}">0</p>
+                    <p class="admin-metric-foot">Customer records in your store</p>
                 </article>
                 <article class="admin-metric-card admin-metric-highlight">
                     <div class="admin-metric-top"><span>Total revenue</span><span class="admin-metric-icon">KSh</span></div>
@@ -114,9 +114,15 @@
                         <div><p class="admin-eyebrow">COMMUNITY</p><h2>Customer activity</h2></div>
                         <a class="admin-panel-link" th:href="@{/admin/customers}">Customers <span aria-hidden="true">&rarr;</span></a>
                     </div>
-                    <div class="admin-empty-state">
+                    <div class="admin-empty-state" th:if="${#lists.isEmpty(recentCustomers)}">
                         <span class="admin-empty-icon" aria-hidden="true">CU</span>
-                        <p>New customer activity will appear when customer records are available.</p>
+                        <p>New customer activity will appear when checkout records are available.</p>
+                    </div>
+                    <div class="admin-recent-orders" th:unless="${#lists.isEmpty(recentCustomers)}">
+                        <a class="admin-recent-order" th:each="customer : ${recentCustomers}" th:href="@{/admin/customers/{id}(id=${customer.id})}">
+                            <span><strong th:text="${customer.fullName}">Customer name</strong><small th:text="${customer.email != null and !#strings.isEmpty(customer.email) ? customer.email : 'No email provided'}">customer@example.com</small></span>
+                            <span class="admin-recent-customer-date" th:text="${#temporals.format(customer.registeredAt, 'dd MMM yyyy')}">Date</span>
+                        </a>
                     </div>
                 </article>
             </section>
