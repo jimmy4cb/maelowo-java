@@ -2,7 +2,6 @@
 package com.maelowo.maelowo.service;
 
 import com.maelowo.maelowo.entity.Product;
-import com.maelowo.maelowo.entity.Category;
 import com.maelowo.maelowo.repository.ProductRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,11 +13,9 @@ import java.util.Optional;
 public class ProductService {
 
     private final ProductRepository productRepository;
-    private final CategoryService categoryService;
 
-    public ProductService(ProductRepository productRepository, CategoryService categoryService) {
+    public ProductService(ProductRepository productRepository) {
         this.productRepository = productRepository;
-        this.categoryService = categoryService;
     }
 
     public List<Product> getAllProducts() {
@@ -60,5 +57,4 @@ public class ProductService {
     public void deleteProduct(Long id) {
         productRepository.deleteById(id);
     }
-
 }
