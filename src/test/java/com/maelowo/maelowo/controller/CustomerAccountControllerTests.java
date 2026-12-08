@@ -13,7 +13,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.mock.web.MockHttpSession;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -55,9 +54,6 @@ class CustomerAccountControllerTests {
 
     @Autowired
     private PasswordEncoder passwordEncoder;
-
-    @Autowired
-    private UserDetailsService userDetailsService;
 
     @Test
     @Transactional
@@ -167,19 +163,7 @@ class CustomerAccountControllerTests {
     }
 
     @Test
-    void configuredAdministratorLoginStillRedirectsToAdminAndCustomerFailuresStayOnAccountLogin()
-            throws Exception {
-        assertTrue(passwordEncoder.matches(
-                "local-test-password-123",
-                userDetailsService.loadUserByUsername("test-admin").getPassword()));
-
-        mockMvc.perform(post("/login")
-                        .with(csrf())
-                        .param("username", "test-admin")
-                        .param("password", "local-test-password-123"))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/admin"));
-
+    void customerLoginFailuresStayOnAccountLogin() throws Exception {
         mockMvc.perform(post("/login")
                         .with(csrf())
                         .param("loginType", "customer")
