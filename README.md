@@ -45,6 +45,10 @@ Reports are available at `/admin/reports`. Daily, weekly, monthly, and total rev
 
 The public product API exposes active products only and returns a limited product response; exact stock counts and persistence-only fields are not public API data.
 
+## Public shop
+
+The public catalogue is available at `/shop`. It searches active products by name, SKU, description, or category and supports category, minimum/maximum price, and sort filters with pagination. Product details are available at `/products/{id}` for active products only. Catalogue prices, descriptions, categories, and stock status come from stored product records; missing product information is not filled with sample data.
+
 Run the test suite with:
 
 ```powershell

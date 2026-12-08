@@ -36,6 +36,7 @@ public class SecurityConfig {
                     "/images/**",
                     "/uploads/products/**"
                 ).permitAll()
+                .requestMatchers(HttpMethod.GET, "/shop", "/products/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/products", "/api/products/**").permitAll()
                 .requestMatchers("/admin/**", "/api/products", "/api/products/**").hasRole("ADMIN")
                 .anyRequest().authenticated()

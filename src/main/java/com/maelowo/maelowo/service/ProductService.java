@@ -12,6 +12,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -47,8 +48,8 @@ public class ProductService {
     public Page<Product> searchCatalogProducts(
             String search,
             Long categoryId,
-            java.math.BigDecimal minimumPrice,
-            java.math.BigDecimal maximumPrice,
+            BigDecimal minimumPrice,
+            BigDecimal maximumPrice,
             Pageable pageable) {
         String normalizedSearch = search == null || search.isBlank() ? null : search.trim();
         return productRepository.searchActiveCatalogProducts(

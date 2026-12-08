@@ -11,6 +11,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -52,8 +53,8 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     Page<Product> searchActiveCatalogProducts(
             @Param("search") String search,
             @Param("categoryId") Long categoryId,
-            @Param("minimumPrice") java.math.BigDecimal minimumPrice,
-            @Param("maximumPrice") java.math.BigDecimal maximumPrice,
+            @Param("minimumPrice") BigDecimal minimumPrice,
+            @Param("maximumPrice") BigDecimal maximumPrice,
             Pageable pageable);
 
     @Query("""
