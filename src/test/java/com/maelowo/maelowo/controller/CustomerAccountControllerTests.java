@@ -63,6 +63,10 @@ class CustomerAccountControllerTests {
         mockMvc.perform(get("/account/login"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Sign in")));
+        mockMvc.perform(get("/account/register"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Create your account")))
+                .andExpect(content().string(containsString("name=\"_csrf\"")));
 
         mockMvc.perform(post("/account/register")
                         .with(csrf())
@@ -102,16 +106,28 @@ class CustomerAccountControllerTests {
         CustomerAccount otherAccount = createAccount("other-owner-" + UUID.randomUUID() + "@example.com");
         CustomerOrder ownOrder = createOrder(signedInAccount, "MLW-" + UUID.randomUUID());
         createOrder(otherAccount, "MLW-" + UUID.randomUUID());
+        String guestOrderReference = "MLW-" + UUID.randomUUID();
+        CustomerOrder guestOrder = new CustomerOrder();
+        guestOrder.setReference(guestOrderReference);
+        guestOrder.setCustomer(signedInAccount.getCustomer());
+        guestOrder.setStatus(OrderStatus.PENDING);
+        guestOrder.setTotalAmount(new BigDecimal("25.00"));
+        orderRepository.saveAndFlush(guestOrder);
 
         mockMvc.perform(get("/account").with(user(signedInAccount.getEmail()).roles("CUSTOMER")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString(ownOrder.getReference())))
                 .andExpect(content().string(containsString("Account history product")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(containsString(guestOrderReference))))
                 .andExpect(content().string(org.hamcrest.Matchers.not(containsString(otherAccount.getEmail()))));
     }
 
     @Test
     void administratorCannotOpenCustomerAccountPagesAndAccountRegistrationRequiresCsrf() throws Exception {
+        mockMvc.perform(get("/account"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/account/login"));
+
         mockMvc.perform(get("/account").with(user("test-admin").roles("ADMIN")))
                 .andExpect(status().isForbidden());
 
@@ -125,24 +141,25 @@ class CustomerAccountControllerTests {
     }
 
     private CustomerAccount createAccount(String email) {
+        Customer customer = new Customer();
+        customer.setFullName("Account Owner");
+        customer.setEmail(email);
+        customer.setPhone("+254711234567");
+        customer = customerRepository.saveAndFlush(customer);
+
         CustomerAccount account = new CustomerAccount();
         account.setEmail(email);
         account.setPasswordHash(passwordEncoder.encode("secure-test-password-123"));
         account.setFullName("Account Owner");
         account.setPhone("+254711234567");
+        account.setCustomer(customer);
         return accountRepository.saveAndFlush(account);
     }
 
     private CustomerOrder createOrder(CustomerAccount account, String reference) {
-        Customer customer = new Customer();
-        customer.setFullName(account.getFullName());
-        customer.setEmail(account.getEmail());
-        customer.setPhone(account.getPhone());
-        customer = customerRepository.saveAndFlush(customer);
-
         CustomerOrder order = new CustomerOrder();
         order.setReference(reference);
-        order.setCustomer(customer);
+        order.setCustomer(account.getCustomer());
         order.setCustomerAccount(account);
         order.setStatus(OrderStatus.PENDING);
         order.setTotalAmount(new BigDecimal("125.00"));

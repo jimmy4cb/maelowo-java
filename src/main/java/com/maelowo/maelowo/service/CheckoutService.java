@@ -85,13 +85,16 @@ public class CheckoutService {
                 ? accountRepository.findByEmailIgnoreCase(accountEmail.trim())
                         .orElseThrow(AccountUnavailableException::new)
                 : null;
-        Customer customer = new Customer();
-        customer.setFullName(account == null ? form.getFullName().trim() : account.getFullName());
-        customer.setPhone(account == null ? form.getPhone().trim() : account.getPhone());
-        customer.setEmail(account == null
-                ? StringUtils.hasText(form.getEmail()) ? form.getEmail().trim() : null
-                : account.getEmail());
-        customer = customerRepository.saveAndFlush(customer);
+        Customer customer;
+        if (account == null) {
+            customer = new Customer();
+            customer.setFullName(form.getFullName().trim());
+            customer.setPhone(form.getPhone().trim());
+            customer.setEmail(StringUtils.hasText(form.getEmail()) ? form.getEmail().trim() : null);
+            customer = customerRepository.saveAndFlush(customer);
+        } else {
+            customer = account.getCustomer();
+        }
 
         CustomerOrder order = new CustomerOrder();
         order.setReference(newOrderReference());
@@ -118,7 +121,7 @@ public class CheckoutService {
                         StockChangeType.STOCK_OUT,
                         line.quantity(),
                         "Customer order " + order.getReference() + " placed.",
-                        "Guest checkout");
+                        account == null ? "Guest checkout" : "Customer account checkout");
             } catch (InventoryService.InsufficientStockException ex) {
                 throw new StockConflictException(line.product().getName(), line.product().getStockQuantity(), ex);
             } catch (InventoryService.ProductNotFoundException ex) {

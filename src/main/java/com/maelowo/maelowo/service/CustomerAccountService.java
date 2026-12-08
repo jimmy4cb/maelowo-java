@@ -1,10 +1,12 @@
 package com.maelowo.maelowo.service;
 
 import com.maelowo.maelowo.dto.AccountRegistrationForm;
+import com.maelowo.maelowo.entity.Customer;
 import com.maelowo.maelowo.entity.CustomerAccount;
 import com.maelowo.maelowo.entity.CustomerOrder;
 import com.maelowo.maelowo.repository.CustomerAccountRepository;
 import com.maelowo.maelowo.repository.CustomerOrderRepository;
+import com.maelowo.maelowo.repository.CustomerRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -24,16 +26,19 @@ import java.util.stream.Collectors;
 public class CustomerAccountService {
 
     private final CustomerAccountRepository accountRepository;
+    private final CustomerRepository customerRepository;
     private final CustomerOrderRepository orderRepository;
     private final PasswordEncoder passwordEncoder;
     private final String administratorUsername;
 
     public CustomerAccountService(
             CustomerAccountRepository accountRepository,
+            CustomerRepository customerRepository,
             CustomerOrderRepository orderRepository,
             PasswordEncoder passwordEncoder,
             @Value("${maelowo.admin.username:}") String administratorUsername) {
         this.accountRepository = accountRepository;
+        this.customerRepository = customerRepository;
         this.orderRepository = orderRepository;
         this.passwordEncoder = passwordEncoder;
         this.administratorUsername = administratorUsername;
@@ -56,11 +61,18 @@ public class CustomerAccountService {
             throw new AccountRegistrationException("Password must not exceed 72 UTF-8 bytes.");
         }
 
+        Customer customer = new Customer();
+        customer.setFullName(form.getFullName().trim());
+        customer.setEmail(email);
+        customer.setPhone(form.getPhone().trim());
+        customer = customerRepository.saveAndFlush(customer);
+
         CustomerAccount account = new CustomerAccount();
         account.setEmail(email);
         account.setPasswordHash(passwordEncoder.encode(form.getPassword()));
         account.setFullName(form.getFullName().trim());
         account.setPhone(form.getPhone().trim());
+        account.setCustomer(customer);
         try {
             return accountRepository.saveAndFlush(account);
         } catch (DataIntegrityViolationException ex) {
@@ -85,7 +97,7 @@ public class CustomerAccountService {
         }
         List<Long> orderIds = recentOrders.stream().map(CustomerOrder::getId).toList();
         Map<Long, CustomerOrder> ordersWithItems = orderRepository.findAllByIdIn(orderIds).stream()
-                .collect(Collectors.toMap(CustomerOrder::getId, Function.identity()));
+                .collect(Collectors.toMap(CustomerOrder::getId, Function.identity(), (first, duplicate) -> first));
         return recentOrders.stream().map(order -> ordersWithItems.get(order.getId())).toList();
     }
 

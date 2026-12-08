@@ -28,9 +28,12 @@
 
 <main class="store-page-wrap">
     <div class="store-page-heading">
-        <p class="eyebrow">Guest checkout</p>
+        <p class="eyebrow" th:text="${isCustomerAccount} ? 'Account checkout' : 'Guest checkout'">Guest checkout</p>
         <h1 class="section-title">Your pickup order</h1>
-        <p class="section-intro">Enter contact details so MaeLowo Foods can coordinate your order.</p>
+        <p class="section-intro"
+           th:text="${isCustomerAccount} ? 'Confirm your account contact details for pickup.' : 'Enter contact details so MaeLowo Foods can coordinate your order.'">
+            Enter contact details so MaeLowo Foods can coordinate your order.
+        </p>
         <p class="store-message is-success" th:if="${isCustomerAccount}">
             Your account details are prefilled. This order will be linked to your signed-in account.
         </p>

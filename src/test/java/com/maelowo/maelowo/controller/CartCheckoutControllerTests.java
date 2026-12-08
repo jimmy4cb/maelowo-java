@@ -2,6 +2,7 @@ package com.maelowo.maelowo.controller;
 
 import com.maelowo.maelowo.entity.CustomerOrder;
 import com.maelowo.maelowo.entity.CustomerAccount;
+import com.maelowo.maelowo.entity.Customer;
 import com.maelowo.maelowo.entity.InventoryMovement;
 import com.maelowo.maelowo.entity.InventoryMovementType;
 import com.maelowo.maelowo.entity.OrderItem;
@@ -15,6 +16,7 @@ import com.maelowo.maelowo.repository.CustomerAccountRepository;
 import com.maelowo.maelowo.repository.InventoryMovementRepository;
 import com.maelowo.maelowo.repository.PaymentRepository;
 import com.maelowo.maelowo.repository.ProductRepository;
+import com.maelowo.maelowo.repository.CustomerRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -35,6 +37,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -59,6 +62,9 @@ class CartCheckoutControllerTests {
 
     @Autowired
     private CustomerAccountRepository accountRepository;
+
+    @Autowired
+    private CustomerRepository customerRepository;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -133,21 +139,24 @@ class CartCheckoutControllerTests {
         account.setPasswordHash(passwordEncoder.encode("secure-test-password-123"));
         account.setFullName("Account Profile Name");
         account.setPhone("+254700000001");
+        Customer customer = new Customer();
+        customer.setFullName(account.getFullName());
+        customer.setEmail(email);
+        customer.setPhone(account.getPhone());
+        account.setCustomer(customerRepository.saveAndFlush(customer));
         accountRepository.saveAndFlush(account);
 
         Product product = createProduct(4);
         MockHttpSession session = addToCart(product, 1);
         mockMvc.perform(get("/checkout")
                         .session(session)
-                        .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors
-                                .user(email).roles("CUSTOMER")))
+                        .with(user(email).roles("CUSTOMER")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Your account details are prefilled")));
 
         MvcResult result = mockMvc.perform(post("/checkout")
                         .session(session)
-                        .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors
-                                .user(email).roles("CUSTOMER"))
+                        .with(user(email).roles("CUSTOMER"))
                         .with(csrf())
                         .param("fullName", "Tampered Name")
                         .param("phone", "+254700000099")
@@ -161,9 +170,7 @@ class CartCheckoutControllerTests {
         assertEquals(account.getId(), order.getCustomerAccount().getId());
         assertEquals("Account Profile Name", order.getCustomer().getFullName());
         assertEquals(email, order.getCustomer().getEmail());
-        mockMvc.perform(get("/account").with(
-                        org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors
-                                .user(email).roles("CUSTOMER")))
+        mockMvc.perform(get("/account").with(user(email).roles("CUSTOMER")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString(reference)));
     }

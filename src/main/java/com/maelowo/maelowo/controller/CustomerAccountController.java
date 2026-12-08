@@ -1,6 +1,7 @@
 package com.maelowo.maelowo.controller;
 
 import com.maelowo.maelowo.dto.AccountRegistrationForm;
+import com.maelowo.maelowo.dto.CustomerAccountProfile;
 import com.maelowo.maelowo.entity.CustomerAccount;
 import com.maelowo.maelowo.service.CustomerAccountService;
 import jakarta.validation.Valid;
@@ -47,8 +48,7 @@ public class CustomerAccountController {
     @PostMapping("/account/register")
     public String register(
             @Valid @ModelAttribute("registrationForm") AccountRegistrationForm form,
-            BindingResult bindingResult,
-            Model model) {
+            BindingResult bindingResult) {
         if (form.getPassword() != null
                 && !form.getPassword().equals(form.getConfirmPassword())) {
             bindingResult.rejectValue("confirmPassword", "password.mismatch", "Passwords do not match.");
@@ -77,7 +77,11 @@ public class CustomerAccountController {
     public String dashboard(Authentication authentication, Model model) {
         CustomerAccount account = accountService.findByEmail(authentication.getName())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Customer account not found."));
-        model.addAttribute("account", account);
+        model.addAttribute("account", new CustomerAccountProfile(
+                account.getEmail(),
+                account.getFullName(),
+                account.getPhone(),
+                account.getRegisteredAt()));
         model.addAttribute("orders", accountService.getRecentOrders(account.getId()));
         return "account/dashboard";
     }

@@ -76,7 +76,14 @@ public class SecurityConfig {
             )
             .sessionManagement(session -> session
                 .sessionFixation(fixation -> fixation.migrateSession())
-            );
+            )
+            .exceptionHandling(exception -> exception.authenticationEntryPoint((request, response, authException) -> {
+                String path = request.getRequestURI().substring(request.getContextPath().length());
+                String target = (path.equals("/account") || path.startsWith("/account/"))
+                        ? "/account/login"
+                        : "/login";
+                response.sendRedirect(request.getContextPath() + target);
+            }));
 
         return http.build();
     }

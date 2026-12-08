@@ -5,6 +5,9 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
@@ -29,6 +32,10 @@ public class CustomerAccount {
 
     @Column(nullable = false, length = 32)
     private String phone;
+
+    @OneToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "customer_id", nullable = false, unique = true)
+    private Customer customer;
 
     @Column(nullable = false, updatable = false)
     private LocalDateTime registeredAt;
@@ -60,6 +67,10 @@ public class CustomerAccount {
         return phone;
     }
 
+    public Customer getCustomer() {
+        return customer;
+    }
+
     public LocalDateTime getRegisteredAt() {
         return registeredAt;
     }
@@ -82,6 +93,10 @@ public class CustomerAccount {
 
     public void setPhone(String phone) {
         this.phone = phone;
+    }
+
+    public void setCustomer(Customer customer) {
+        this.customer = customer;
     }
 
     public void setRegisteredAt(LocalDateTime registeredAt) {
