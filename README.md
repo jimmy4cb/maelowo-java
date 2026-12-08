@@ -27,6 +27,10 @@ finally {
 
 Open `http://localhost:8080/admin`; the application redirects unauthenticated visitors to the sign-in page. Admin access stays disabled until both environment variables are set.
 
+## Order management
+
+The admin order pages are available at `/admin/orders`. They display order, customer, and item records when those records are created by a checkout workflow or another trusted integration. No sample orders are seeded. Updating an order status does not adjust stock; inventory integration will be added with the checkout/inventory workflow.
+
 Run the test suite with:
 
 ```powershell

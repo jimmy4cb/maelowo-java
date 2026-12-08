@@ -61,7 +61,7 @@
                             <td class="admin-price">KSh <span th:text="${#numbers.formatDecimal(order.totalAmount, 1, 2)}">0.00</span></td>
                             <td>
                                 <span class="admin-order-status"
-                                      th:classappend="' is-' + ${#strings.toLowerCase(order.status.name())}"
+                                      th:classappend="${' is-' + #strings.toLowerCase(order.status.name())}"
                                       th:text="${order.status.label}">Pending</span>
                             </td>
                             <td><a class="admin-row-action" th:href="@{/admin/orders/{id}(id=${order.id})}">View order</a></td>

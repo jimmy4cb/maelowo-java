@@ -82,7 +82,7 @@
                     <div class="admin-recent-orders" th:unless="${#lists.isEmpty(recentOrders)}">
                         <a class="admin-recent-order" th:each="order : ${recentOrders}" th:href="@{/admin/orders/{id}(id=${order.id})}">
                             <span><strong th:text="${order.reference}">Order reference</strong><small th:text="${order.customer.fullName}">Customer name</small></span>
-                            <span class="admin-order-status" th:classappend="' is-' + ${#strings.toLowerCase(order.status.name())}" th:text="${order.status.label}">Pending</span>
+                            <span class="admin-order-status" th:classappend="${' is-' + #strings.toLowerCase(order.status.name())}" th:text="${order.status.label}">Pending</span>
                         </a>
                     </div>
                 </article>

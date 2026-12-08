@@ -93,7 +93,7 @@
                         <p class="admin-order-status-current">
                             Current status:
                             <span class="admin-order-status"
-                                  th:classappend="' is-' + ${#strings.toLowerCase(order.status.name())}"
+                                  th:classappend="${' is-' + #strings.toLowerCase(order.status.name())}"
                                   th:text="${order.status.label}">Pending</span>
                         </p>
                         <form class="admin-order-status-form" method="post" th:action="@{/admin/orders/{id}/status(id=${order.id})}">
