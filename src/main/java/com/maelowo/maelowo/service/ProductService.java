@@ -4,7 +4,6 @@ package com.maelowo.maelowo.service;
 import com.maelowo.maelowo.entity.Product;
 import com.maelowo.maelowo.entity.Category;
 import com.maelowo.maelowo.repository.ProductRepository;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -53,7 +52,7 @@ public class ProductService {
     }
 
     @Transactional
-    public Product saveProduct(Product product) throws DataIntegrityViolationException {
+    public Product saveProduct(Product product) {
         return productRepository.saveAndFlush(product);
     }
 
@@ -62,7 +61,4 @@ public class ProductService {
         productRepository.deleteById(id);
     }
 
-    public Optional<Category> getCategoryById(Long id) {
-        return categoryService.getCategoryById(id);
-    }
 }
