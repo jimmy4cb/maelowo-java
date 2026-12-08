@@ -67,7 +67,7 @@ class AdminCustomerControllerTests {
         customer = customerRepository.saveAndFlush(customer);
 
         CustomerOrder order = new CustomerOrder();
-        order.setReference("CUSTOMER-" + unique);
+        order.setReference("C-" + unique);
         order.setCustomer(customer);
         order.setStatus(OrderStatus.DELIVERED);
         order.setTotalAmount(new BigDecimal("875.50"));
