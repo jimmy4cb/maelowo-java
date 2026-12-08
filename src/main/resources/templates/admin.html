@@ -32,8 +32,8 @@
                 </article>
                 <article class="admin-metric-card">
                     <div class="admin-metric-top"><span>Total orders</span><span class="admin-metric-icon">OR</span></div>
-                    <p class="admin-metric-value admin-metric-unavailable">&mdash;</p>
-                    <p class="admin-metric-foot">Order records are not connected yet</p>
+                    <p class="admin-metric-value" th:text="${totalOrders}">0</p>
+                    <p class="admin-metric-foot">Orders recorded in the store</p>
                 </article>
                 <article class="admin-metric-card">
                     <div class="admin-metric-top"><span>Total customers</span><span class="admin-metric-icon">CU</span></div>
@@ -47,8 +47,8 @@
                 </article>
                 <article class="admin-metric-card">
                     <div class="admin-metric-top"><span>Pending orders</span><span class="admin-metric-icon">PE</span></div>
-                    <p class="admin-metric-value admin-metric-unavailable">&mdash;</p>
-                    <p class="admin-metric-foot">Order records are not connected yet</p>
+                    <p class="admin-metric-value" th:text="${pendingOrders}">0</p>
+                    <p class="admin-metric-foot">Orders awaiting confirmation</p>
                 </article>
                 <article class="admin-metric-card">
                     <div class="admin-metric-top"><span>Low stock products</span><span class="admin-metric-icon">ST</span></div>
@@ -75,9 +75,15 @@
                         <div><p class="admin-eyebrow">LATEST</p><h2>Recent orders</h2></div>
                         <a class="admin-panel-link" th:href="@{/admin/orders}">View all <span aria-hidden="true">&rarr;</span></a>
                     </div>
-                    <div class="admin-empty-state">
+                    <div class="admin-empty-state" th:if="${#lists.isEmpty(recentOrders)}">
                         <span class="admin-empty-icon" aria-hidden="true">OR</span>
-                        <p>Order activity will show here when order management is connected.</p>
+                        <p>Order activity will appear here when checkout records are available.</p>
+                    </div>
+                    <div class="admin-recent-orders" th:unless="${#lists.isEmpty(recentOrders)}">
+                        <a class="admin-recent-order" th:each="order : ${recentOrders}" th:href="@{/admin/orders/{id}(id=${order.id})}">
+                            <span><strong th:text="${order.reference}">Order reference</strong><small th:text="${order.customer.fullName}">Customer name</small></span>
+                            <span class="admin-order-status" th:classappend="' is-' + ${#strings.toLowerCase(order.status.name())}" th:text="${order.status.label}">Pending</span>
+                        </a>
                     </div>
                 </article>
 

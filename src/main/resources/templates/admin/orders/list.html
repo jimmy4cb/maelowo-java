@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#193d27">
+    <title>Orders | MaeLowo Foods Admin</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body class="admin-page">
+<div class="admin-shell">
+    <aside th:replace="~{fragments/admin :: sidebar('orders')}"></aside>
+    <main class="admin-main">
+        <header th:replace="~{fragments/admin :: topbar('Orders', null, null)}"></header>
+        <div class="admin-content">
+            <div class="admin-page-heading">
+                <div>
+                    <p class="admin-eyebrow">STORE OPERATIONS</p>
+                    <h1>Orders</h1>
+                    <p class="admin-welcome-copy">Review order details and keep fulfilment status up to date.</p>
+                </div>
+            </div>
+
+            <div th:replace="~{fragments/admin :: notifications}"></div>
+
+            <section class="admin-panel admin-product-list-panel" aria-label="Order management">
+                <form class="admin-product-filters" method="get" th:action="@{/admin/orders}">
+                    <label class="admin-search-field">
+                        <span class="visually-hidden">Search by order reference</span>
+                        <span aria-hidden="true">&#9906;</span>
+                        <input type="search" name="q" placeholder="Search order reference" th:value="${q}">
+                    </label>
+                    <button class="admin-filter-button" type="submit">Search orders</button>
+                    <a class="admin-clear-filters" th:href="@{/admin/orders}">Clear</a>
+                </form>
+
+                <div class="admin-table-wrap">
+                    <table class="admin-product-table admin-order-table">
+                        <thead>
+                        <tr>
+                            <th scope="col">Order</th>
+                            <th scope="col">Customer</th>
+                            <th scope="col">Placed</th>
+                            <th scope="col">Total</th>
+                            <th scope="col">Status</th>
+                            <th scope="col"><span class="visually-hidden">Actions</span></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="order : ${orders}">
+                            <td>
+                                <a class="admin-order-reference" th:href="@{/admin/orders/{id}(id=${order.id})}" th:text="${order.reference}">Order reference</a>
+                            </td>
+                            <td>
+                                <div class="admin-order-customer">
+                                    <strong th:text="${order.customer.fullName}">Customer name</strong>
+                                    <small th:text="${order.customer.email != null and !#strings.isEmpty(order.customer.email) ? order.customer.email : 'No email provided'}">customer@example.com</small>
+                                </div>
+                            </td>
+                            <td class="admin-order-date" th:text="${#temporals.format(order.createdAt, 'dd MMM yyyy, HH:mm')}">Date</td>
+                            <td class="admin-price">KSh <span th:text="${#numbers.formatDecimal(order.totalAmount, 1, 2)}">0.00</span></td>
+                            <td>
+                                <span class="admin-order-status"
+                                      th:classappend="' is-' + ${#strings.toLowerCase(order.status.name())}"
+                                      th:text="${order.status.label}">Pending</span>
+                            </td>
+                            <td><a class="admin-row-action" th:href="@{/admin/orders/{id}(id=${order.id})}">View order</a></td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(orders)}">
+                            <td colspan="6">
+                                <div class="admin-product-empty">
+                                    <span class="admin-empty-icon" aria-hidden="true">OR</span>
+                                    <strong th:text="${#strings.isEmpty(q) ? 'No orders yet' : 'No matching orders'}">No orders yet</strong>
+                                    <p th:text="${#strings.isEmpty(q) ? 'Orders will appear here when checkout records are available.' : 'Try another order reference.'}">Orders will appear here when checkout records are available.</p>
+                                    <a th:if="${!#strings.isEmpty(q)}" class="admin-panel-link" th:href="@{/admin/orders}">Show all orders <span aria-hidden="true">&rarr;</span></a>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            <footer th:replace="~{fragments/admin :: footer}"></footer>
+        </div>
+    </main>
+</div>
+</body>
+</html>

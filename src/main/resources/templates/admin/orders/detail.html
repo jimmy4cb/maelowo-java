@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#193d27">
+    <title th:text="${order.reference} + ' | Orders | MaeLowo Foods Admin'">Order | MaeLowo Foods Admin</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body class="admin-page">
+<div class="admin-shell">
+    <aside th:replace="~{fragments/admin :: sidebar('orders')}"></aside>
+    <main class="admin-main">
+        <header th:replace="~{fragments/admin :: topbar('Orders', ${order.reference}, '/admin/orders')}"></header>
+        <div class="admin-content">
+            <div class="admin-page-heading">
+                <div>
+                    <p class="admin-eyebrow">ORDER DETAILS</p>
+                    <h1 th:text="${order.reference}">Order reference</h1>
+                    <p class="admin-welcome-copy">Placed <span th:text="${#temporals.format(order.createdAt, 'dd MMM yyyy, HH:mm')}">date</span></p>
+                </div>
+                <a class="admin-secondary-button" th:href="@{/admin/orders}"><span aria-hidden="true">&larr;</span> All orders</a>
+            </div>
+
+            <div th:replace="~{fragments/admin :: notifications}"></div>
+
+            <div class="admin-order-detail-grid">
+                <section class="admin-panel admin-order-items-panel" aria-labelledby="order-items-title">
+                    <div class="admin-category-intro">
+                        <div><strong id="order-items-title">Items in this order</strong><p>Product details are stored as order-time snapshots.</p></div>
+                        <span class="admin-category-count" th:text="${#lists.size(order.items)} + ' items'">0 items</span>
+                    </div>
+                    <div class="admin-table-wrap">
+                        <table class="admin-product-table admin-order-items-table">
+                            <thead>
+                            <tr>
+                                <th scope="col">Product</th>
+                                <th scope="col">Unit price</th>
+                                <th scope="col">Quantity</th>
+                                <th scope="col">Line total</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="item : ${order.items}">
+                                <td>
+                                    <div class="admin-order-customer">
+                                        <strong th:text="${item.productName}">Product name</strong>
+                                        <small th:text="${item.productSku != null and !#strings.isEmpty(item.productSku) ? item.productSku : 'SKU not recorded'}">SKU</small>
+                                    </div>
+                                </td>
+                                <td class="admin-price">KSh <span th:text="${#numbers.formatDecimal(item.unitPrice, 1, 2)}">0.00</span></td>
+                                <td th:text="${item.quantity}">1</td>
+                                <td class="admin-price">KSh <span th:text="${#numbers.formatDecimal(item.lineTotal, 1, 2)}">0.00</span></td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(order.items)}">
+                                <td colspan="4">
+                                    <div class="admin-product-empty">
+                                        <strong>No item details recorded</strong>
+                                        <p>This order has no saved product line items.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                            </tbody>
+                            <tfoot>
+                            <tr>
+                                <th colspan="3" scope="row">Order total</th>
+                                <td class="admin-price">KSh <span th:text="${#numbers.formatDecimal(order.totalAmount, 1, 2)}">0.00</span></td>
+                            </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </section>
+
+                <div class="admin-order-side-column">
+                    <section class="admin-panel admin-order-info-panel" aria-labelledby="order-customer-title">
+                        <div class="admin-order-panel-heading">
+                            <p class="admin-eyebrow">CUSTOMER</p>
+                            <h2 id="order-customer-title">Customer information</h2>
+                        </div>
+                        <dl class="admin-order-info-list">
+                            <div><dt>Name</dt><dd th:text="${order.customer.fullName}">Customer name</dd></div>
+                            <div><dt>Email</dt><dd th:text="${order.customer.email != null and !#strings.isEmpty(order.customer.email) ? order.customer.email : 'Not provided'}">customer@example.com</dd></div>
+                            <div><dt>Phone</dt><dd th:text="${order.customer.phone != null and !#strings.isEmpty(order.customer.phone) ? order.customer.phone : 'Not provided'}">Phone</dd></div>
+                            <div><dt>Registered</dt><dd th:text="${#temporals.format(order.customer.registeredAt, 'dd MMM yyyy')}">Date</dd></div>
+                        </dl>
+                    </section>
+
+                    <section class="admin-panel admin-order-info-panel" aria-labelledby="order-status-title">
+                        <div class="admin-order-panel-heading">
+                            <p class="admin-eyebrow">FULFILMENT</p>
+                            <h2 id="order-status-title">Order status</h2>
+                        </div>
+                        <p class="admin-order-status-current">
+                            Current status:
+                            <span class="admin-order-status"
+                                  th:classappend="' is-' + ${#strings.toLowerCase(order.status.name())}"
+                                  th:text="${order.status.label}">Pending</span>
+                        </p>
+                        <form class="admin-order-status-form" method="post" th:action="@{/admin/orders/{id}/status(id=${order.id})}">
+                            <label class="admin-form-label" for="order-status">Update status</label>
+                            <select id="order-status" name="status" required>
+                                <option th:each="status : ${orderStatuses}" th:value="${status.name()}" th:text="${status.label}" th:selected="${status == order.status}">Pending</option>
+                            </select>
+                            <button class="admin-primary-button" type="submit">Save status</button>
+                        </form>
+                        <p class="admin-order-stock-note">Status changes do not adjust product stock. Stock handling will be connected with checkout and inventory.</p>
+                    </section>
+                </div>
+            </div>
+            <footer th:replace="~{fragments/admin :: footer}"></footer>
+        </div>
+    </main>
+</div>
+</body>
+</html>
