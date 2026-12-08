@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#193d27">
+    <title>Adjust stock | MaeLowo Foods Admin</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body class="admin-page">
+<div class="admin-shell">
+    <aside th:replace="~{fragments/admin :: sidebar('inventory')}"></aside>
+    <main class="admin-main">
+        <header th:replace="~{fragments/admin :: topbar('Inventory', ${product.name}, '/admin/inventory')}"></header>
+        <div class="admin-content">
+            <div class="admin-page-heading">
+                <div>
+                    <p class="admin-eyebrow">STOCK MOVEMENT</p>
+                    <h1>Adjust inventory</h1>
+                    <p class="admin-welcome-copy" th:text="${product.name}">Product name</p>
+                </div>
+                <a class="admin-secondary-button" th:href="@{/admin/inventory}"><span aria-hidden="true">&larr;</span> Back to inventory</a>
+            </div>
+
+            <section class="admin-panel admin-inventory-adjust-panel" aria-label="Current product stock">
+                <div class="admin-inventory-current">
+                    <div><span>Current quantity</span><strong th:text="${product.stockQuantity}">0</strong></div>
+                    <div><span>Low-stock alert at</span><strong th:text="${lowStockThreshold} + ' units'">5 units</strong></div>
+                </div>
+            </section>
+
+            <form class="admin-panel admin-product-form admin-inventory-adjust-form" method="post"
+                  th:action="@{/admin/inventory/{id}/adjust(id=${product.id})}" th:object="${adjustmentForm}">
+                <div class="admin-form-errors" role="alert" th:if="${#fields.hasGlobalErrors()}">
+                    <p th:each="error : ${#fields.globalErrors()}" th:text="${error}">Please correct the highlighted fields.</p>
+                </div>
+                <div class="admin-form-section">
+                    <div class="admin-form-section-heading">
+                        <h2>Record a stock change</h2>
+                        <p>Each successful change and its reason is saved to the movement history.</p>
+                    </div>
+                    <div class="admin-form-grid admin-form-grid-stock">
+                        <div class="admin-form-field">
+                            <label for="type">Adjustment type <span aria-hidden="true">*</span></label>
+                            <select id="type" th:field="*{type}" required>
+                                <option th:each="changeType : ${changeTypes}" th:value="${changeType.name()}" th:text="${changeType.label}">Add stock</option>
+                            </select>
+                            <small class="admin-field-error" th:if="${#fields.hasErrors('type')}" th:errors="*{type}">Type error</small>
+                        </div>
+                        <div class="admin-form-field">
+                            <label for="quantity">Units <span aria-hidden="true">*</span></label>
+                            <input id="quantity" type="number" th:field="*{quantity}" min="0" max="1000000" step="1" required>
+                            <small class="admin-field-hint">For “Set counted quantity”, enter the new total. Stock-in and stock-out use the number of units moved.</small>
+                            <small class="admin-field-error" th:if="${#fields.hasErrors('quantity')}" th:errors="*{quantity}">Quantity error</small>
+                        </div>
+                        <div class="admin-form-field admin-form-field-wide">
+                            <label for="reason">Reason <span aria-hidden="true">*</span></label>
+                            <input id="reason" type="text" th:field="*{reason}" maxlength="255" required placeholder="e.g. Supplier delivery, damaged stock, cycle count">
+                            <small class="admin-field-error" th:if="${#fields.hasErrors('reason')}" th:errors="*{reason}">Reason error</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="admin-inventory-safety-note">
+                    Stock cannot go below zero. This change and its audit record are committed together; order-status changes do not currently deduct stock.
+                </div>
+                <div class="admin-form-actions">
+                    <a class="admin-secondary-button" th:href="@{/admin/inventory}">Cancel</a>
+                    <button class="admin-primary-button" type="submit">Save stock change</button>
+                </div>
+            </form>
+
+            <footer th:replace="~{fragments/admin :: footer}"></footer>
+        </div>
+    </main>
+</div>
+</body>
+</html>

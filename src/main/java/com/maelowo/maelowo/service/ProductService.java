@@ -2,6 +2,9 @@
 package com.maelowo.maelowo.service;
 
 import com.maelowo.maelowo.entity.Product;
+import com.maelowo.maelowo.entity.InventoryMovement;
+import com.maelowo.maelowo.entity.InventoryMovementType;
+import com.maelowo.maelowo.repository.InventoryMovementRepository;
 import com.maelowo.maelowo.repository.ProductRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,9 +16,11 @@ import java.util.Optional;
 public class ProductService {
 
     private final ProductRepository productRepository;
+    private final InventoryMovementRepository movementRepository;
 
-    public ProductService(ProductRepository productRepository) {
+    public ProductService(ProductRepository productRepository, InventoryMovementRepository movementRepository) {
         this.productRepository = productRepository;
+        this.movementRepository = movementRepository;
     }
 
     public List<Product> getAllProducts() {
@@ -50,11 +55,32 @@ public class ProductService {
 
     @Transactional
     public Product saveProduct(Product product) {
-        return productRepository.saveAndFlush(product);
+        if (product.getStockQuantity() == null || product.getStockQuantity() < 0) {
+            throw new IllegalArgumentException("Product stock quantity must be zero or greater.");
+        }
+        boolean isNewProduct = product.getId() == null;
+        int openingStock = product.getStockQuantity();
+        Product savedProduct = productRepository.saveAndFlush(product);
+        if (isNewProduct && openingStock > 0) {
+            InventoryMovement movement = new InventoryMovement();
+            movement.setProduct(savedProduct);
+            movement.setProductName(savedProduct.getName());
+            movement.setProductSku(savedProduct.getSku());
+            movement.setType(InventoryMovementType.STOCK_IN);
+            movement.setQuantityChange(openingStock);
+            movement.setStockBefore(0);
+            movement.setStockAfter(openingStock);
+            movement.setReason("Opening stock entered at product creation.");
+            movement.setPerformedBy("System");
+            movementRepository.saveAndFlush(movement);
+        }
+        return savedProduct;
     }
 
     @Transactional
     public void deleteProduct(Long id) {
+        movementRepository.detachProductReferences(id);
         productRepository.deleteById(id);
+        productRepository.flush();
     }
 }

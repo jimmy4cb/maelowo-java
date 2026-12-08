@@ -52,8 +52,8 @@
                 </article>
                 <article class="admin-metric-card">
                     <div class="admin-metric-top"><span>Low stock products</span><span class="admin-metric-icon">ST</span></div>
-                    <p class="admin-metric-value admin-metric-unavailable">&mdash;</p>
-                    <p class="admin-metric-foot">Inventory alerts will appear here</p>
+                    <p class="admin-metric-value" th:text="${#lists.size(lowStockProducts)}">0</p>
+                    <p class="admin-metric-foot">Products at or below the stock alert threshold</p>
                 </article>
             </section>
 
@@ -103,9 +103,16 @@
                         <div><p class="admin-eyebrow">INVENTORY</p><h2>Low stock alerts</h2></div>
                         <a class="admin-panel-link" th:href="@{/admin/inventory}">Inventory <span aria-hidden="true">&rarr;</span></a>
                     </div>
-                    <div class="admin-empty-state">
+                    <div class="admin-empty-state" th:if="${#lists.isEmpty(lowStockProducts)}">
                         <span class="admin-empty-icon" aria-hidden="true">ST</span>
-                        <p>Stock alerts will appear when inventory thresholds are configured.</p>
+                        <p>No products are currently at or below the stock alert threshold.</p>
+                    </div>
+                    <div class="admin-recent-orders" th:unless="${#lists.isEmpty(lowStockProducts)}">
+                        <a class="admin-recent-order" th:each="product, productStatus : ${lowStockProducts}"
+                           th:if="${productStatus.index < 3}" th:href="@{/admin/inventory/{id}/adjust(id=${product.id})}">
+                            <span><strong th:text="${product.name}">Product name</strong><small th:text="${product.stockQuantity} + ' units remaining'">0 units remaining</small></span>
+                            <span class="admin-order-status is-pending">Low stock</span>
+                        </a>
                     </div>
                 </article>
 

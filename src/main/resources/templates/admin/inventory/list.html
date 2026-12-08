@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#193d27">
+    <title>Inventory | MaeLowo Foods Admin</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body class="admin-page">
+<div class="admin-shell">
+    <aside th:replace="~{fragments/admin :: sidebar('inventory')}"></aside>
+    <main class="admin-main">
+        <header th:replace="~{fragments/admin :: topbar('Inventory', null, null)}"></header>
+        <div class="admin-content">
+            <div class="admin-page-heading">
+                <div>
+                    <p class="admin-eyebrow">STOCK CONTROL</p>
+                    <h1>Inventory</h1>
+                    <p class="admin-welcome-copy">Review current quantities and record every stock movement.</p>
+                </div>
+                <a class="admin-primary-button" th:href="@{/admin/products/new}"><span aria-hidden="true">+</span> Add product</a>
+            </div>
+
+            <div th:replace="~{fragments/admin :: notifications}"></div>
+
+            <section class="admin-inventory-alert" th:classappend="${#lists.isEmpty(lowStockProducts)} ? ' is-clear' : ''" aria-live="polite">
+                <span class="admin-inventory-alert-icon" aria-hidden="true">!</span>
+                <div>
+                    <strong th:text="${#lists.isEmpty(lowStockProducts) ? 'Stock levels look healthy' : #lists.size(lowStockProducts) + ' products need a stock check'}">Low stock</strong>
+                    <p>Low-stock alerts show products at or below <span th:text="${lowStockThreshold}">5</span> units.</p>
+                </div>
+                <span class="admin-category-count" th:text="${#lists.size(lowStockProducts)} + ' alerts'">0 alerts</span>
+            </section>
+
+            <section class="admin-panel admin-product-list-panel admin-inventory-list-panel" aria-label="Current inventory">
+                <form class="admin-product-filters" method="get" th:action="@{/admin/inventory}">
+                    <label class="admin-search-field">
+                        <span class="visually-hidden">Search inventory</span>
+                        <span aria-hidden="true">&#9906;</span>
+                        <input type="search" name="q" placeholder="Search product name or SKU" th:value="${q}">
+                    </label>
+                    <button class="admin-filter-button" type="submit">Search stock</button>
+                    <a class="admin-clear-filters" th:href="@{/admin/inventory}">Clear</a>
+                </form>
+
+                <div class="admin-table-wrap">
+                    <table class="admin-product-table admin-inventory-table">
+                        <thead>
+                        <tr>
+                            <th scope="col">Product</th>
+                            <th scope="col">SKU</th>
+                            <th scope="col">Available quantity</th>
+                            <th scope="col">Stock status</th>
+                            <th scope="col"><span class="visually-hidden">Actions</span></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="product : ${products}">
+                            <td>
+                                <div class="admin-order-customer">
+                                    <strong th:text="${product.name}">Product name</strong>
+                                    <small th:text="${product.active ? 'Active on storefront' : 'Inactive on storefront'}">Availability</small>
+                                </div>
+                            </td>
+                            <td class="admin-code" th:text="${product.sku != null ? product.sku : '—'}">SKU</td>
+                            <td class="admin-inventory-quantity" th:text="${product.stockQuantity}">0</td>
+                            <td>
+                                <span class="admin-order-status" th:classappend="${product.stockQuantity <= lowStockThreshold} ? ' is-pending' : ' is-confirmed'"
+                                      th:text="${product.stockQuantity <= lowStockThreshold ? 'Low stock' : 'In stock'}">In stock</span>
+                            </td>
+                            <td><a class="admin-row-action" th:href="@{/admin/inventory/{id}/adjust(id=${product.id})}">Adjust stock</a></td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(products)}">
+                            <td colspan="5">
+                                <div class="admin-product-empty">
+                                    <span class="admin-empty-icon" aria-hidden="true">ST</span>
+                                    <strong th:text="${#strings.isEmpty(q) ? 'No products in inventory' : 'No matching products'}">No products in inventory</strong>
+                                    <p th:text="${#strings.isEmpty(q) ? 'Add products to start managing stock.' : 'Try another product name or SKU.'}">Add products to start managing stock.</p>
+                                    <a th:if="${#strings.isEmpty(q)}" class="admin-panel-link" th:href="@{/admin/products/new}">Add a product <span aria-hidden="true">&rarr;</span></a>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="admin-panel admin-inventory-history-panel" aria-label="Recent inventory movements">
+                <div class="admin-category-intro">
+                    <div><strong>Recent stock movements</strong><p>Latest 50 inventory events, including opening stock.</p></div>
+                    <span class="admin-category-count" th:text="${#lists.size(movements)} + ' movements'">0 movements</span>
+                </div>
+                <div class="admin-table-wrap">
+                    <table class="admin-product-table admin-movement-table">
+                        <thead>
+                        <tr>
+                            <th scope="col">Date</th>
+                            <th scope="col">Product</th>
+                            <th scope="col">Movement</th>
+                            <th scope="col">Change</th>
+                            <th scope="col">Before / after</th>
+                            <th scope="col">Reason</th>
+                            <th scope="col">Recorded by</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="movement : ${movements}">
+                            <td class="admin-order-date" th:text="${#temporals.format(movement.occurredAt, 'dd MMM yyyy, HH:mm')}">Date</td>
+                            <td>
+                                <div class="admin-order-customer">
+                                    <strong th:text="${movement.productName}">Product</strong>
+                                    <small th:text="${movement.productSku != null ? movement.productSku : 'SKU not recorded'}">SKU</small>
+                                </div>
+                            </td>
+                            <td th:text="${movement.type.label}">Stock in</td>
+                            <td class="admin-movement-change" th:classappend="${movement.quantityChange > 0} ? ' is-increase' : ' is-decrease'"
+                                th:text="${movement.quantityChange > 0 ? '+' + movement.quantityChange : movement.quantityChange}">+1</td>
+                            <td th:text="${movement.stockBefore + ' → ' + movement.stockAfter}">0 → 1</td>
+                            <td class="admin-movement-reason" th:text="${movement.reason}">Reason</td>
+                            <td th:text="${movement.performedBy}">Admin</td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(movements)}">
+                            <td colspan="7">
+                                <div class="admin-product-empty">
+                                    <strong>No stock movements recorded</strong>
+                                    <p>Opening stock and future changes will appear here with their reason and administrator.</p>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            <footer th:replace="~{fragments/admin :: footer}"></footer>
+        </div>
+    </main>
+</div>
+</body>
+</html>

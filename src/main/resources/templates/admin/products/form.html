@@ -71,13 +71,19 @@
                 <div class="admin-form-section">
                     <div class="admin-form-section-heading">
                         <h2>Stock and visibility</h2>
-                        <p>Set the current quantity and choose whether customers can see this product.</p>
+                        <p>Manage stock safely in Inventory and choose whether customers can see this product.</p>
                     </div>
                     <div class="admin-form-grid admin-form-grid-stock">
-                        <div class="admin-form-field">
+                        <div class="admin-form-field" th:if="${productForm.id == null}">
                             <label for="stockQuantity">Stock quantity <span aria-hidden="true">*</span></label>
                             <input id="stockQuantity" type="number" th:field="*{stockQuantity}" min="0" step="1" required>
+                            <small class="admin-field-hint">Opening stock is recorded in the inventory movement history.</small>
                             <small class="admin-field-error" th:if="${#fields.hasErrors('stockQuantity')}" th:errors="*{stockQuantity}">Stock error</small>
+                        </div>
+                        <div class="admin-form-field" th:unless="${productForm.id == null}">
+                            <label for="stockQuantity">Current stock</label>
+                            <input id="stockQuantity" name="stockQuantity" type="number" th:value="${productForm.stockQuantity}" readonly>
+                            <small class="admin-field-hint">To update stock, use <a th:href="@{/admin/inventory/{id}/adjust(id=${productForm.id})}">Inventory management</a>.</small>
                         </div>
                         <label class="admin-toggle-field" for="active">
                             <span class="admin-toggle-copy"><strong>Product is active</strong><small>Active products are available on the storefront.</small></span>

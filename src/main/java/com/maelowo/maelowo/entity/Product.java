@@ -2,6 +2,8 @@
 package com.maelowo.maelowo.entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
 
 @Entity
@@ -31,7 +33,12 @@ public class Product {
     private String imageUrl;
 
     @Column(nullable = false)
+    @NotNull
+    @Min(0)
     private Integer stockQuantity = 0;
+
+    @Version
+    private Long version;
 
     private boolean active = true;
 

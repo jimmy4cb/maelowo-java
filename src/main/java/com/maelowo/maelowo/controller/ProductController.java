@@ -3,6 +3,7 @@ package com.maelowo.maelowo.controller;
 
 import com.maelowo.maelowo.entity.Product;
 import com.maelowo.maelowo.service.ProductService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -35,7 +36,7 @@ public class ProductController {
     // Add a new product
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Product addProduct(@RequestBody Product product) {
+    public Product addProduct(@Valid @RequestBody Product product) {
         return productService.saveProduct(product);
     }
 
@@ -53,7 +54,6 @@ public class ProductController {
         existingProduct.setDescription(product.getDescription());
         existingProduct.setPrice(product.getPrice());
         existingProduct.setImageUrl(product.getImageUrl());
-        existingProduct.setStockQuantity(product.getStockQuantity());
         existingProduct.setActive(product.isActive());
 
         return productService.saveProduct(existingProduct);

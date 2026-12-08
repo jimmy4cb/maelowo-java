@@ -123,7 +123,7 @@ public class AdminProductController {
         product.setCategory(category);
         product.setDescription(form.getDescription());
         product.setPrice(form.getPrice());
-        product.setStockQuantity(form.getStockQuantity());
+        product.setStockQuantity(existing == null ? form.getStockQuantity() : existing.getStockQuantity());
         product.setActive(form.isActive());
         if (uploadedImageUrl != null) {
             product.setImageUrl(uploadedImageUrl);

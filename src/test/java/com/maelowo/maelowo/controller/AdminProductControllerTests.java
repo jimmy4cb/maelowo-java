@@ -3,6 +3,7 @@ package com.maelowo.maelowo.controller;
 import com.maelowo.maelowo.entity.Category;
 import com.maelowo.maelowo.entity.Product;
 import com.maelowo.maelowo.repository.CategoryRepository;
+import com.maelowo.maelowo.repository.InventoryMovementRepository;
 import com.maelowo.maelowo.repository.ProductRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -45,6 +46,9 @@ class AdminProductControllerTests {
 
     @Autowired
     private CategoryRepository categoryRepository;
+
+    @Autowired
+    private InventoryMovementRepository inventoryMovementRepository;
 
     @Test
     void rendersSignInPageWithoutAuthentication() throws Exception {
@@ -125,6 +129,8 @@ class AdminProductControllerTests {
         Product saved = productRepository.findBySkuIgnoreCase(sku).orElseThrow();
         assertEquals("Test harvest pack", saved.getName());
         assertEquals(category.getId(), saved.getCategory().getId());
+        assertEquals(8, saved.getStockQuantity());
+        assertEquals(1, inventoryMovementRepository.findAllByProduct_IdOrderByOccurredAtDesc(saved.getId()).size());
 
         mockMvc.perform(post("/admin/products")
                         .with(csrf())
@@ -140,6 +146,7 @@ class AdminProductControllerTests {
                 .andExpect(redirectedUrl("/admin/products"));
 
         assertEquals("Updated harvest pack", productRepository.findById(saved.getId()).orElseThrow().getName());
+        assertEquals(8, productRepository.findById(saved.getId()).orElseThrow().getStockQuantity());
 
         mockMvc.perform(post("/admin/products/{id}/delete", saved.getId()).with(csrf()))
                 .andExpect(status().is3xxRedirection())
