@@ -96,8 +96,14 @@ class AdminReportControllerTests {
         LocalDateTime now = LocalDateTime.now();
         LocalDateTime todayStart = today.atStartOfDay();
         LocalDateTime tomorrowStart = today.plusDays(1).atStartOfDay();
+        LocalDate weekStart = today.minusDays(today.getDayOfWeek().getValue() - 1L);
+        LocalDate monthStart = today.withDayOfMonth(1);
         BigDecimal priorTodayPaidRevenue = paymentRepository.sumAmountByStatusBetween(
                 PaymentStatus.PAID, todayStart, tomorrowStart);
+        BigDecimal priorWeekPaidRevenue = paymentRepository.sumAmountByStatusBetween(
+                PaymentStatus.PAID, weekStart.atStartOfDay(), weekStart.plusWeeks(1).atStartOfDay());
+        BigDecimal priorMonthPaidRevenue = paymentRepository.sumAmountByStatusBetween(
+                PaymentStatus.PAID, monthStart.atStartOfDay(), monthStart.plusMonths(1).atStartOfDay());
         BigDecimal priorAllTimePaidRevenue = paymentRepository.sumAmountByStatus(PaymentStatus.PAID);
 
         createPayment(deliveredOrder, PaymentStatus.PAID, "375.00", now, "PAID-" + unique);
@@ -119,10 +125,14 @@ class AdminReportControllerTests {
 
         ReportsSnapshot report = (ReportsSnapshot) result.getModelAndView().getModel().get("report");
         assertEquals(priorTodayPaidRevenue.add(new BigDecimal("375.00")), report.todaySales().revenue());
+        assertEquals(priorWeekPaidRevenue.add(new BigDecimal("375.00")), report.weekSales().revenue());
+        assertEquals(priorMonthPaidRevenue.add(new BigDecimal("375.00")), report.monthSales().revenue());
         assertTrue(report.todaySales().paymentCount() >= 1);
         assertEquals(priorAllTimePaidRevenue.add(new BigDecimal("375.00")), report.allTimePaidRevenue());
         assertEquals(7, report.dailySales().size());
         assertEquals(6, report.monthlySales().size());
+        assertEquals(report.todaySales().revenue(), report.dailySales().getLast().revenue());
+        assertEquals(report.monthSales().revenue(), report.monthlySales().getLast().revenue());
         assertTrue(report.bestSellingProducts().stream()
                 .anyMatch(item -> item.productName().equals("Delivered product " + unique)
                         && item.quantitySold() == 3));
