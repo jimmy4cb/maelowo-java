@@ -1,1 +1,34 @@
-# maelowo-java
+# MaeLowo Foods
+
+## Run locally
+
+Use Java 21 and the Maven Wrapper from the project directory:
+
+```powershell
+.\mvnw.cmd spring-boot:run
+```
+
+The admin area uses environment-provided credentials; no admin password is stored in the repository. Set both variables before starting the application. The password must be at least 12 characters. In PowerShell, enter it without echoing it:
+
+```powershell
+$env:MAELOWO_ADMIN_USERNAME = Read-Host "Admin username"
+$securePassword = Read-Host "Admin password" -AsSecureString
+$passwordPointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($securePassword)
+try {
+    $env:MAELOWO_ADMIN_PASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($passwordPointer)
+    .\mvnw.cmd spring-boot:run
+}
+finally {
+    [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($passwordPointer)
+    Remove-Item Env:\MAELOWO_ADMIN_PASSWORD -ErrorAction SilentlyContinue
+    Remove-Item Env:\MAELOWO_ADMIN_USERNAME -ErrorAction SilentlyContinue
+}
+```
+
+Open `http://localhost:8080/admin`; the application redirects unauthenticated visitors to the sign-in page. Admin access stays disabled until both environment variables are set.
+
+Run the test suite with:
+
+```powershell
+.\mvnw.cmd clean test
+```

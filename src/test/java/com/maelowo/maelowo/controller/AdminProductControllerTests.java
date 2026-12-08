@@ -39,7 +39,7 @@ class AdminProductControllerTests {
     private CategoryRepository categoryRepository;
 
     @Test
-    @WithMockUser
+    @WithMockUser(roles = "ADMIN")
     void rendersProductList() throws Exception {
         mockMvc.perform(get("/admin/products"))
                 .andExpect(status().isOk())
@@ -48,7 +48,7 @@ class AdminProductControllerTests {
     }
 
     @Test
-    @WithMockUser
+    @WithMockUser(roles = "ADMIN")
     void rendersProductFormWithCategories() throws Exception {
         mockMvc.perform(get("/admin/products/new"))
                 .andExpect(status().isOk())
@@ -57,7 +57,7 @@ class AdminProductControllerTests {
     }
 
     @Test
-    @WithMockUser
+    @WithMockUser(roles = "ADMIN")
     void rejectsProductChangesWithoutCsrfToken() throws Exception {
         mockMvc.perform(post("/admin/products"))
                 .andExpect(status().isForbidden());
@@ -65,7 +65,7 @@ class AdminProductControllerTests {
 
     @Test
     @Transactional
-    @WithMockUser
+    @WithMockUser(roles = "ADMIN")
     void createsUpdatesAndDeletesProduct() throws Exception {
         Category category = categoryRepository.findAllByOrderByNameAsc().getFirst();
         String sku = "TEST-" + UUID.randomUUID();

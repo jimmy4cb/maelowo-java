@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#193d27">
+    <title>Admin sign in | MaeLowo Foods</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body class="admin-login-page">
+<main class="admin-login-layout">
+    <section class="admin-login-brand-panel" aria-label="MaeLowo Foods">
+        <a class="admin-login-brand" th:href="@{/}">
+            <img src="/images/MAELOWO%20logo.png" alt="MaeLowo Foods">
+        </a>
+        <div>
+            <p class="admin-eyebrow">MAELOWO FOODS</p>
+            <h1>Good food.<br><span>Thoughtful management.</span></h1>
+            <p class="admin-login-brand-copy">Your store, products and daily operations in one place.</p>
+        </div>
+        <p class="admin-login-brand-footer">Good food <span aria-hidden="true">&bull;</span> Made for sharing</p>
+    </section>
+
+    <section class="admin-login-panel" aria-labelledby="login-title">
+        <div class="admin-login-card">
+            <a class="admin-login-mobile-brand" th:href="@{/}">
+                <img src="/images/MAELOWO%20logo.png" alt="MaeLowo Foods">
+            </a>
+            <p class="admin-eyebrow">ADMINISTRATION</p>
+            <h2 id="login-title">Welcome back</h2>
+            <p class="admin-login-intro">Sign in to continue to your store dashboard.</p>
+
+            <div class="admin-login-message admin-login-error" role="alert" th:if="${param.error}">
+                The username or password was not recognized.
+            </div>
+            <div class="admin-login-message admin-login-success" role="status" th:if="${param.logout}">
+                You have been signed out.
+            </div>
+
+            <form class="admin-login-form" th:action="@{/login}" method="post">
+                <div class="admin-form-field">
+                    <label for="username">Username</label>
+                    <input id="username" type="text" name="username" autocomplete="username" required autofocus>
+                </div>
+                <div class="admin-form-field">
+                    <label for="password">Password</label>
+                    <input id="password" type="password" name="password" autocomplete="current-password" required>
+                </div>
+                <button class="admin-login-submit" type="submit">Sign in <span aria-hidden="true">&rarr;</span></button>
+            </form>
+
+            <p class="admin-login-security-note"><span aria-hidden="true">&#9679;</span> Secure administrator access</p>
+        </div>
+        <footer class="admin-login-footer">&copy; 2026 MaeLowo Foods</footer>
+    </section>
+</main>
+</body>
+</html>
